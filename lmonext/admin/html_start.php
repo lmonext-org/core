@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: html_start.php
- * Fileversion: 1.6.0
+ * Fileversion: 1.6.1
  *
  * PHP version 8.2
  *
@@ -76,6 +76,12 @@ body.nav-open .nav-backdrop{display:block}
 .sidebar-footer{flex-shrink:0;padding:12px 16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--muted)}
 .sidebar-footer a{color:var(--red);text-decoration:none}
 .main{margin-left:0;flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+/* Desktop: Navigation dauerhaft sichtbar, Hamburger nur auf dem Smartphone/schmalen Fenstern */
+@media (min-width:901px){
+  .sidebar{transform:none;visibility:visible;box-shadow:none;transition:none}
+  .main{margin-left:260px}
+  .nav-toggle,.nav-close,.nav-backdrop,body.nav-open .nav-backdrop{display:none}
+}
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:12px}
 .topbar h1{font-size:1.05rem;font-weight:600}
 .topbar .badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:2px 10px;font-size:.75rem;color:var(--muted);margin-left:auto}

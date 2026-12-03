@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_liga.php
- * Fileversion: 1.15.0
+ * Fileversion: 1.15.1
  *
  * PHP version 8.2
  *
@@ -27,8 +27,8 @@ if ($action === 'save_ergebnisse' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hv      = $_POST['h_'.$pid]    === '' ? null : (int)$_POST['h_'.$pid];
                 $gv      = $_POST['g_'.$pid]    === '' ? null : (int)$_POST['g_'.$pid];
                 $zeit    = trim($_POST['at_'.$pid] ?? '');
-                // datetime-local liefert "YYYY-MM-DDTHH:MM" → in "YYYY-MM-DD HH:MM:SS" umwandeln
-                $zeitDb  = $zeit !== '' ? str_replace('T', ' ', $zeit).':00' : null;
+                // Hidden-Feld aus dtInput(): "YYYY-MM-DDTHH:MM" bzw. nur Datum → "YYYY-MM-DD HH:MM:SS"
+                $zeitDb  = parseAnstossInput($zeit);
                 $status  = (int)($_POST['status_'.$pid] ?? 0);
                 if ($status < 0 || $status > 2) { $status = 0; }
                 $bericht = trim($_POST['bericht_'.$pid] ?? '');
@@ -246,7 +246,7 @@ if ($action === 'save_partie_teams' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hTore = isset($_POST['h_'.$pid]) && $_POST['h_'.$pid] !== '' ? (int)$_POST['h_'.$pid] : null;
                 $gTore = isset($_POST['g_'.$pid]) && $_POST['g_'.$pid] !== '' ? (int)$_POST['g_'.$pid] : null;
                 $zeit  = trim($_POST['at_'.$pid] ?? '');
-                $zeitDb = $zeit !== '' ? str_replace('T', ' ', $zeit).':00' : null;
+                $zeitDb = parseAnstossInput($zeit);
 
                 // Sätze (Beitrag: Volleyball-Ergebniseingabe) - satz_h_<pid>[]
                 // und satz_g_<pid>[] kommen paarweise aus dem Formular, leere

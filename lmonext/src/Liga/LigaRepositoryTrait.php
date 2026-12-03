@@ -135,7 +135,11 @@ trait LigaRepositoryTrait
             'kreuztabelle'  => self::ligaFlagEnabled($opts, 'Kreuz', true),
             'fieberkurve'   => self::ligaFlagEnabled($opts, 'kurve1', true),
             'ligastatistik' => self::ligaFlagEnabled($opts, 'Ligastats', true),
-            'spielerstatistik' => self::ligaFlagEnabled($opts, 'stats', false) && function_exists('addonManager') && addonManager()->isEnabled('player'),
+            // Reiter nur, wenn das Player-Addon aktiv ist - ohne Addon gibt es weder
+            // eine Ansicht noch die Checkbox zum Ausschalten (importierte stats=1 bliebe sonst
+            // als toter Reiter sichtbar).
+            'spielerstatistik' => self::ligaFlagEnabled($opts, 'stats', false)
+                                  && function_exists('addonManager') && addonManager()->isEnabled('player'),
             'karte'         => self::ligaFlagEnabled($opts, 'ShowKarte', false),
             'info'          => true,
         ];

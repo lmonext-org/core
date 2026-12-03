@@ -165,6 +165,9 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
 
                 foreach ($spiele as $sNr => $sp) {
                     $key = $pNr.$sNr;
+                    // Tore: -1 wenn nicht gespielt. GA/GB sind im LMO-Format die Tore
+                    // von Team A/Team B (nicht von Heim/Gast): in Spielen, in denen
+                    // Team B Heimrecht hat (z.B. Rückspiel), werden die Werte getauscht.
                     $heimIstA = ($sp['heim_id'] !== null && $erstSpiel['heim_id'] !== null)
                         ? ((int)$sp['heim_id'] === (int)$erstSpiel['heim_id'])
                         : koHeimatTeamA((int)$sNr, $roundModus, 0);

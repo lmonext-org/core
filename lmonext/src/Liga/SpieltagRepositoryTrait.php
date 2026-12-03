@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/SpieltagRepositoryTrait.php
- * Fileversion: 1.8.1
+ * Fileversion: 1.8.2
  *
  * PHP version 8.2
  *
@@ -30,14 +30,14 @@ trait SpieltagRepositoryTrait
     {
         try {
             $s = getDB()->prepare(
-                'SELECT s.id, s.nummer, s.start,
+                'SELECT s.id, s.nummer, s.start, s.modus,
                         SUM(CASE WHEN p.h_tore IS NOT NULL THEN 1 ELSE 0 END) AS gespielt,
                         COUNT(p.id) AS partie_count,
                         COUNT(DISTINCT SUBSTRING_INDEX(p.spiel_nr, "_", 1)) AS pairing_count
                    FROM ' . tbl('liga_spieltage') . ' s
                    LEFT JOIN ' . tbl('liga_partien') . ' p ON p.spieltag_id = s.id
                   WHERE s.liga_id = ?
-                  GROUP BY s.id, s.nummer, s.start
+                  GROUP BY s.id, s.nummer, s.start, s.modus
                   ORDER BY s.nummer'
             );
             $s->execute([$ligaId]);

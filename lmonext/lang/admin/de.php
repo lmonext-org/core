@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/de.php
- * Fileversion: 1.58.16
+ * Fileversion: 1.58.18
  *
  * PHP version 8.2
  *
@@ -434,6 +434,8 @@ return [
 
     // ── Spieltag / Ergebnisse eintragen (view_spieltag.php, handler_ko.php) ─
     'sp_not_found'                   => 'Spieltag nicht gefunden.',
+    'sp_time_24h_hint'               => 'Uhrzeit im 24-Stunden-Format eingeben, z. B. 20:45.',
+    'sp_date_required_hint'          => 'Bitte zuerst ein Datum angeben, sonst wird die Uhrzeit nicht gespeichert.',
     'sp_label_round'                 => 'Runde',
     'sp_label_matchday'              => 'Spieltag',
     'sp_final_and_third'             => '🏆 Finale + 🥉 Spiel um Platz 3',
@@ -586,6 +588,8 @@ return [
     'wiz_uefa24_note'      => '🏆 <strong>UEFA-24-Teams-Modus:</strong> Zwischenrunde (8 Teams von Pl. 9–24) + 4 KO-Runden mit Hin- und Rückspiel, Finale als Einzelspiel.',
     'wiz_step3_ko_desc'    => 'Wähle den Spielmodus für jede Runde. Die Paarungen werden automatisch mit Dummy-Teams angelegt und können danach in der Spieltagansicht bearbeitet werden.',
     'wiz_label_spielmodus' => 'Spielmodus:',
+    'wiz_label_playoffmode' => 'Best-of-Heimrecht-Folge:',
+    'wiz_hint_playoffmode' => '(gilt für Runden mit Best of 3/5/7)',
     'wiz_dummy_info'       => 'ℹ️ Runde 1 wird mit den eingetragenen Teams paarweise besetzt (Team 1 vs 2, 3 vs 4, …). Alle weiteren Runden erhalten Dummy-Paarungen (<code>___</code>) die nach Feststehen der Sieger ersetzt werden.',
 
     'wiz_session_expired' => 'Sitzung abgelaufen.',

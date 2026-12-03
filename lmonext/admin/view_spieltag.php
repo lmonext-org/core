@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_spieltag.php
- * Fileversion: 1.13.0
+ * Fileversion: 1.13.1
  *
  * PHP version 8.2
  *
@@ -23,7 +23,8 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
               . 'border-radius:var(--radius);padding:4px 6px;font-size:.82rem;'.$extraStyle;
     return '<span style="display:inline-flex;align-items:center;gap:4px">'
          . '<input type="date" id="'.$uid.'_d" value="'.h($datePart).'" style="'.$inpSt.'" oninput="syncDt(\''.$uid.'\')">'
-         . '<input type="time" id="'.$uid.'_t" value="'.h($timePart).'" style="'.$inpSt.';width:80px" oninput="syncDt(\''.$uid.'\')">'
+         . '<input type="text" id="'.$uid.'_t" value="'.h($timePart).'" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" '
+         . 'title="'.h(t('sp_time_24h_hint')).'" style="'.$inpSt.';width:64px;text-align:center" oninput="syncDt(\''.$uid.'\')" onblur="syncDt(\''.$uid.'\',true)">'
          . '<input type="hidden" name="'.h($hiddenName).'" id="'.$uid.'_h" value="'.h($atVal).'">'
          . '</span>';
 }
@@ -81,10 +82,45 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
 <?php
         } else { ?>
       <script>
-      function syncDt(uid) {
-        const d = document.getElementById(uid+'_d')?.value ?? '';
-        const t = document.getElementById(uid+'_t')?.value ?? '00:00';
-        document.getElementById(uid+'_h').value = d ? d+'T'+t : '';
+      const TS_TIME_HINT = <?php echo json_encode(t('sp_time_24h_hint'), JSON_UNESCAPED_UNICODE); ?>;
+      const TS_DATE_HINT = <?php echo json_encode(t('sp_date_required_hint'), JSON_UNESCAPED_UNICODE); ?>;
+      // Uhrzeit immer im 24-Stunden-Format als Textfeld (natives type="time" folgt der
+      // System-Locale und bietet bei 12-Stunden-Einstellung nur AM/PM an).
+      // Eingaben wie "2045", "20.45", "20h45" oder "8" werden zu "20:45" bzw. "08:00".
+      function normTime(v) {
+        v = String(v).trim().replace(/[.,hH]/g, ':').replace(/\s+/g, '');
+        let m;
+        if ((m = /^(\d{1,2}):(\d{1,2})$/.exec(v))) { v = m[1].padStart(2, '0') + ':' + m[2].padStart(2, '0'); }
+        else if ((m = /^(\d{1,2}):?$/.exec(v)))     { v = m[1].padStart(2, '0') + ':00'; }
+        else if ((m = /^(\d{3,4})$/.exec(v)))        { v = v.padStart(4, '0'); v = v.slice(0, 2) + ':' + v.slice(2); }
+        else { return null; }
+        return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
+      }
+      function syncDt(uid, fin) {
+        const dEl = document.getElementById(uid+'_d');
+        const tEl = document.getElementById(uid+'_t');
+        const d   = dEl?.value ?? '';
+        let raw   = (tEl?.value ?? '').trim();
+        // Trennzeichen vereinheitlichen (20.45 / 20h45 / 20::45 -> 20:45)
+        if (tEl && !fin) {
+          const c = raw.replace(/[.,hH]/g, ':').replace(/:+/g, ':');
+          if (c !== raw) { tEl.value = raw = c; }
+        }
+        // Beim Tippen nach zwei Ziffern den Doppelpunkt ergänzen (nicht beim Löschen).
+        const ev = window.event;
+        if (tEl && !fin && /^\d{2}$/.test(raw) && !(ev && String(ev.inputType || '').startsWith('delete'))) {
+          tEl.value = raw = raw + ':';
+        }
+        let t = '00:00', ok = true;
+        if (raw !== '' && raw !== ':') {
+          const n = normTime(raw);
+          if (n === null) { ok = false; } else { t = n; if (fin && tEl) { tEl.value = n; } }
+        }
+        if (tEl) { tEl.setCustomValidity(ok ? '' : TS_TIME_HINT); }
+        // Uhrzeit ohne Datum würde stillschweigend verworfen: sichtbar melden.
+        if (dEl) { dEl.setCustomValidity((d === '' && raw !== '' && raw !== ':') ? TS_DATE_HINT : ''); }
+        // Nur Datum (leere Uhrzeit) wird als 00:00 gespeichert.
+        document.getElementById(uid+'_h').value = (d && ok) ? d+'T'+t : '';
       }
       </script>
       <div class="card">
@@ -451,8 +487,8 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
                      style="width:54px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 6px;font-size:.9rem">
               <span class="ko-gast-name" style="font-size:.85rem;font-weight:500;padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(sGast)}">${esc(sGast)}</span>
               <span style="display:inline-flex;align-items:center;gap:4px">
-                <input type="date" id="dt_at_${pIdx}_${s}_d" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:4px 6px;font-size:.82rem" oninput="syncDt('dt_at_'+pIdx+'_'+s)">
-                <input type="time" id="dt_at_${pIdx}_${s}_t" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:4px 6px;font-size:.82rem;width:80px" oninput="syncDt('dt_at_'+pIdx+'_'+s)">
+                <input type="date" id="dt_at_${pIdx}_${s}_d" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:4px 6px;font-size:.82rem" oninput="syncDt('dt_at_${pIdx}_${s}')">
+                <input type="text" id="dt_at_${pIdx}_${s}_t" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" title="${TS_TIME_HINT}" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:4px 6px;font-size:.82rem;width:64px;text-align:center" oninput="syncDt('dt_at_${pIdx}_${s}')" onblur="syncDt('dt_at_${pIdx}_${s}',true)">
                 <input type="hidden" name="at_${pIdx}_${s}" id="dt_at_${pIdx}_${s}_h" value="">
               </span>
             </div>`;

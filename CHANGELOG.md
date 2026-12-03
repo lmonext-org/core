@@ -241,6 +241,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/bootstrap.php
 
+- Changelog: 1.32.7 - Neue Funktion parseAnstossInput(): wandelt die Anstoßzeit-Eingabe (Datum mit oder ohne Uhrzeit) in "YYYY-MM-DD HH:MM:SS"; nur Datum ergibt 00:00:00, ungültige Eingaben ergeben null.
 - Changelog: 1.32.6 - Fehlerseite und CSRF-Meldung (403) kommen aus der Sprachdatei (lang/admin/de.php, en.php) statt fest im Code.
 - Changelog: 1.32.5 - PHP 8.5-Kompatibilität: curl_close() entfernt; veralteter Aufruf libxml_disable_entity_loader() in sanitizeSvgContent() entfernt (seit PHP 8.0 deprecated und wirkungslos, LIBXML_NONET bleibt).
 - Changelog: 1.32.4 - Mindesthöhe für Team-Logos ist jetzt eine globale Einstellung (admin_settings: team_logo_min_height, neue Funktion teamLogoMinHeight()); TEAM_LOGO_MIN_HEIGHT_PX (50) dient nur noch als Standardwert.
@@ -299,6 +300,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/data_loader.php
 
+- Changelog: 1.17.6 - KO-Teamauswahl der Folgerunde: Best-of-Serien werden nach gewonnenen Spielen (Team-ID-basiert) ausgewertet, nicht gespielte Restspiele einer entschiedenen Serie blockieren die Auswahl nicht mehr. Dadurch stehen alle Sieger der Vorrunde zur Verfügung.
 - Changelog: 1.17.5 - Datenbankfehler-Meldung kommt aus der Sprachdatei (flash_db_error).
 - Changelog: 1.17.4 - Seitentitel für team_logos und team_logos_review.
 - Changelog: 1.17.3 - Seitentitel für import_merge/import_merge_review.
@@ -413,6 +415,9 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_ko.php
 
+- Changelog: 1.5.1 - koHeimatTeamA() nutzt jetzt das gemeinsame Heimrecht-Schema aus KoSeries::heimatTeamA() (eine Quelle statt Kopie).
+- Changelog: 1.5.0 - Neue Funktion koReorientLegs(): bereits angelegte Best-of-Spiele werden auf ein geändertes Heimrecht-Schema umgestellt (Heim/Gast samt Toren und Zusatzdaten getauscht).
+- Changelog: 1.4.2 - Anstoßzeit wird über parseAnstossInput() geprüft (siehe handler_liga.php).
 - Changelog: 1.4.1 - Bugfix: Heimrechtschema 2-2-1 (playoffmode 1) liefert bei Best of 7 jetzt A,A,B,B,A,B,A wie die Originalanzeige (vorher A,A,B,B,A,B,B); Best of 5 und Best of 3 unverändert.
 - Changelog: 1.4.0 - Beitrag: Nutzeranfrage - renderKoTeamPicker() unterstützt jetzt einen dritten Zustand "Freilos" neben "Team" und "Platzhalter" (bei einem größer gewählten KO-Bracket als die tatsächliche Teilnehmerzahl, z.B. 16er-Bracket für 13 Teams, braucht man für die übrigen Plätze kein Dummy-Team mehr in teams_global). Freilos speichert team_id=0 mit dem neuen KO_FREILOS_MARKER als Label statt freiem Text.
 - Changelog: 1.3.2 - Projektname auf "LMOnext" umgestellt (vorher "Online-Liga-Verwaltung Board" / "OLVBoard")
@@ -423,6 +428,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_liga.php
 
+- Changelog: 1.15.1 - Anstoßzeit wird über parseAnstossInput() geprüft (bisher str_replace + ":00", wodurch aus "2026-12-02T" der ungültige Wert "2026-12-02 :00" wurde).
 - Changelog: 1.15.0 - save_partie_teams speichert die Spielnotiz (notiz_<id>); fehlt das Feld im Formular, bleibt eine vorhandene Notiz unverändert.
 - Changelog: 1.14.2 - team_search: liefert is_freilos mit und sortiert Freilos-Teams ans Ende der Trefferliste (bleiben auswählbar, da für KO-Turniere nötig).
 - Changelog: 1.14.1 - save_global_team: speichert das neue Kennzeichen is_freilos (Auswahl "Typ" Team/Freilos).
@@ -452,6 +458,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_settings.php
 
+- Changelog: 1.20.1 - Wird die Best-of-Heimrecht-Folge (playoffmode) geändert, werden die vorhandenen Best-of-Spiele neu ausgerichtet, damit Ergebniseingabe und Ansichten die neue Auswahl übernehmen.
 - Changelog: 1.20.0 - Speichert die neue Option ErgebnisTabelle.
 - Changelog: 1.19.0 - Akzeptiert jetzt auch den Wert "top" bei urlT_target/urlB_target, gegen eine Whitelist validiert.
 - Changelog: 1.18.0 - Speichert die neuen Einstellungen urlT_target/urlB_target (Werte "blank"/"self"), siehe admin/view_liga_settings.php 1.23.0.
@@ -507,6 +514,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_wizard.php
 
+- Changelog: 1.6.0 - KO-Assistent: playoffmode wird aus Schritt 3 gelesen, geprüft (0-3) und in den Liga-Optionen gespeichert.
 - Changelog: 1.5.0 - Sportart-Validierung im "Liga erstellen"-Assistenten nutzt jetzt dynamisch array_keys(SportRegistry::all()) statt einer festen Liste - siehe admin/handler_import_export.php 1.14.0 für den vollständigen Hintergrund.
 - Changelog: 1.4.0 - Der Liga-Erstellen-Assistent übernimmt jetzt die in Schritt 1 gewählte Sportart durch den kompletten Ablauf und übergibt sie an createLigaInDB() - die Liga wird direkt mit der richtigen Sportart angelegt, statt sie nachträglich in den Ligaeinstellungen ändern zu müssen.
 - Changelog: 1.3.2 - interne Bezeichnungen jetzt durchgehend auf Englisch ("League Key" statt der vorherigen deutschen Bezeichnung) – Funktionsname, Konstante und interner Modus-Wert entsprechend angepasst (siehe bootstrap.php/league-key_data.php)
@@ -533,6 +541,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/html_start.php
 
+- Changelog: 1.6.1 - Navigation: Hamburger-Menü nur noch auf Smartphone/schmalen Fenstern (bis 900 px); auf dem Desktop ist die Seitenleiste wieder dauerhaft sichtbar.
 - Changelog: 1.6.0 - Sidebar als einblendbares Menü (Klasse nav-open, Backdrop, Hamburger-Button im Header). Die Navigationsliste ist jetzt scrollbar (overflow-y:auto), vorher ließ sich eine lange Liste nicht scrollen. Hauptbereich nutzt die volle Breite.
 - Changelog: 1.5.0 - Neue CSS-Klasse .sidebar-update-notice für den neuen Update-Hinweis in der Sidebar (siehe html_layout.php 1.7.0) - Warnfarbe (var(--warning), dieselbe wie beim Addon-Update-Hinweis im Addon-Manager), mittig, klar vom normalen Navigationspunkt abgesetzt.
 - Changelog: 1.4.1 - Favicon-Dateien nach assets/favicon/ verschoben, Links angepasst
@@ -693,6 +702,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_spieltag.php
 
+- Changelog: 1.13.1 - Anstoßzeit: Die Uhrzeit ist jetzt ein Textfeld im 24-Stunden-Format (HH:MM) statt eines nativen type="time"-Feldes, das bei 12-Stunden-Systemeinstellung nur AM/PM anbot (Meldung im Forum: 20:45 war nicht eingebbar). Eingaben wie 2045, 20.45 oder 8 werden normalisiert, der Doppelpunkt wird beim Tippen ergänzt, ungültige Zeiten werden vor dem Speichern gemeldet. BUGFIX: Bei leerer Uhrzeit entstand "YYYY-MM-DDT" (der Fallback "00:00" griff bei leerem String nie); nur Datum wird jetzt als 00:00 gespeichert. Eine Uhrzeit ohne Datum wird gemeldet statt still verworfen. Neu hinzugefügte KO-Zeilen setzen die Feld-ID im Handler jetzt korrekt (bisher wurde pIdx/s erst beim Ereignis aufgelöst).
 - Changelog: 1.13.0 - Reguläre Liga: neues Eingabefeld "Notiz zum Spiel" je Partie (bisher nur bei KO-Turnieren und per Import vorhanden). Die Notiz erscheint im Frontend als 📝-Symbol mit Tooltip.
 - Changelog: 1.12.4 - Status-Auswahl nutzt bei Handball-Ligen "n.7m" (sp_status_ie_handball / sp_status_ie_short_handball); die Sportart-Zuordnung ist als Liste (Eishockey, Handball) umgesetzt.
 - Changelog: 1.12.3 - Auswahl des Spielstatus zeigt bei Eishockey-Ligen "n.P." statt "i.E." (Sprachschlüssel sp_status_ie_icehockey / sp_status_ie_short_icehockey).
@@ -758,6 +768,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_wizard.php
 
+- Changelog: 1.5.0 - KO-Assistent Schritt 3: Auswahl der Best-of-Heimrecht-Folge (1-1-1-…, 2-2-1, 2-2-1-1-1, 2-3-2).
 - Changelog: 1.4.1 - Sicherheitsfix: csrfField() in jedes POST-Formular eingefügt (CSRF-Schutz, siehe admin/bootstrap.php).
 - Changelog: 1.4.0 - Neues Sportart-Dropdown in Schritt 1 (Ligagrundlagen), direkt nach dem Liganamen, abschaltbar über dieselbe show_sport_type-Einstellung wie in den Liga-Einstellungen. Live geprüft: Sportart wird korrekt bis zur fertigen Liga durchgereicht (createLigaInDB() end-to-end getestet), Standardverhalten ohne Parameter (Fußball) bleibt unverändert.
 - Changelog: 1.3.5 - interne Bezeichnungen jetzt durchgehend auf Englisch ("League Key" statt der vorherigen deutschen Bezeichnung) – Variablenname, Funktionsname, interner Modus-Wert und Lang-Schlüssel entsprechend angepasst (siehe bootstrap.php/league-key_data.php). Der sichtbare UI-Text hieß schon vorher "Schlüsselplan" (siehe Changelog 1.3.2) und ist unverändert
@@ -1022,6 +1033,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/de.php
 
+- Changelog: 1.58.18 - Neue Texte wiz_label_playoffmode und wiz_hint_playoffmode.
+- Changelog: 1.58.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
 - Changelog: 1.58.16 - Neue Schlüssel sport_err_* (Prüfmeldungen der Sport-Profile).
 - Changelog: 1.58.15 - Neue Schlüssel err_unexpected_* und err_csrf_forbidden (Fehlerseite, 403-Meldung).
 - Changelog: 1.58.14 - Neue Texte nav_menu_title, nav_menu_open, nav_menu_close für das Hamburger-Menü.
@@ -1159,6 +1172,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/en.php
 
+- Changelog: 1.57.18 - New texts wiz_label_playoffmode and wiz_hint_playoffmode.
+- Changelog: 1.57.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
 - Changelog: 1.57.16 - Neue Schlüssel sport_err_* (Prüfmeldungen der Sport-Profile).
 - Changelog: 1.57.15 - New keys err_unexpected_* and err_csrf_forbidden (error page, 403 message).
 - Changelog: 1.57.14 - Neue Texte nav_menu_title, nav_menu_open, nav_menu_close für das Hamburger-Menü.
@@ -1625,6 +1640,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/RenderViewsTrait.php
 
+- Changelog: 1.40.3 - Spielplanansicht (Turnierbaum): Freilos-Paarungen zeigen ein Freilos-Badge statt "- : -".
+- Changelog: 1.40.2 - Spielplanansicht (Turnierbaum): Best-of-Paarungen zeigen den laufenden Serienstand nach Siegen, auch wenn noch nicht alle Spiele gespielt sind. Das Ergebnis wird je Team zugeordnet, daher stimmt die Anzeige trotz wechselndem Heimrecht.
 - Changelog: 1.40.1 - Bezeichnungen der Tabellendarstellung (kurz/mittel/vollständig) kommen aus der Sprachdatei.
 - Changelog: 1.40.0 - renderStandingsView() mit neuem Parameter $linkView: Links der Tabellen-Navigation können auf die Ergebnisse-Ansicht zeigen; die eigene Spieltag-Navigation der Tabelle entfällt in diesem Modus.
 - Changelog: 1.39.3 - renderPartieRow() nutzt für den Spielbericht-Link jetzt TeamFormattingTrait::safeReportUrl() statt der festen Prüfung auf "http(s)://" - relative URLs werden damit angezeigt.
@@ -1676,6 +1693,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/SpieltagRepositoryTrait.php
 
+- Changelog: 1.8.2 - getAllSpieltage() liefert zusätzlich den Spielmodus (modus) der Runde.
 - Changelog: 1.8.1 - Beitrag: Nutzeranfrage - p.notiz zur SELECT-Liste von getSpieltagPartien() ergänzt. War bisher gar nicht erst für das Frontend verfügbar.
 - Changelog: 1.8.0 - KRITISCHER Bugfix (gemeldet: eine unter "Link zum Spielbericht" eingetragene URL wird auf der Ergebnisseite nirgends angezeigt, obwohl die Liga-Einstellung "Spielberichte verlinken" aktiv ist; dieselbe Frage auch zu Mannschafts-Homepages) - getSpieltagPartien() selektierte bericht_url sowie die Team-Homepage-URL (teams_global.url) bisher überhaupt nicht, obwohl beide Spalten in der Datenbank existieren. Jetzt zusätzlich in der SELECT-Liste: p.bericht_url sowie th.url AS heim_url, tg.url AS gast_url.
 - Changelog: 1.7.0 - getSpieltagPartien() liest jetzt zusätzlich gt_grund, mit derselben defensiven Spalten-Prüfung wie bei gt_entscheidung/status/extra_data (für noch nicht migrierte Installationen).
@@ -2256,3 +2274,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: ENTFERNT - gleicher Hintergrund wie template/default/partials/ticker_block.tpl.php.
 - Changelog: 2.0.0 - Gleicher Umbau wie template/default/partials/ticker_block.tpl.php 2.0.0.
 - Changelog: 1.0.0 - Gleiches neues Partial wie template/default/partials/ticker_block.tpl.php 1.0.0.
+
+## src/Liga/KoSeries.php
+
+- Changelog: 1.1.0 - Neue Methode heimatTeamA(): zentrales Heimrecht-Schema der KO-Best-of-Serien.
+- Changelog: 1.0.0 - Neue Hilfsklasse zur Auswertung von KO-Paarungen (Best of nach Siegen, sonst Tore; Zuordnung per Team-ID).

@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: bootstrap.php
- * Fileversion: 1.32.6
+ * Fileversion: 1.32.7
  *
  * PHP version 8.2
  *
@@ -234,6 +234,29 @@ function csrfToken() : string
 function csrfField() : string
 {
     return '<input type="hidden" name="csrf_token" value="' . h(csrfToken()) . '">';
+}
+
+/**
+ * Wandelt die Anstoßzeit-Eingabe aus dem Formular (Hidden-Feld von dtInput():
+ * "YYYY-MM-DDTHH:MM", nur "YYYY-MM-DD" oder mit Sekunden) in das
+ * DB-Format "YYYY-MM-DD HH:MM:SS". Nur Datum ergibt 00:00:00. Leere oder
+ * ungültige Eingaben ergeben null (keine Zeit), statt eine halbe Zeichenkette
+ * wie "2026-12-02 :00" in die Datenbank zu schreiben.
+ */
+function parseAnstossInput(string $raw) : ?string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return null;
+    }
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[T ](?:((?:[01]\d|2[0-3]):[0-5]\d)(?::([0-5]\d))?)?)?$/', $raw, $m)) {
+        return null;
+    }
+    if (!checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+        return null;
+    }
+    $time = ($m[4] ?? '') !== '' ? $m[4] : '00:00';
+    return $m[1] . '-' . $m[2] . '-' . $m[3] . ' ' . $time . ':' . (($m[5] ?? '') !== '' ? $m[5] : '00');
 }
 
 /**

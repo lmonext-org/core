@@ -1074,7 +1074,8 @@ class AddonManager
     {
         $resp = $this->httpGetWith($url, $binary, true);
         // HTTP 401 = gespeicherter GitHub-Token ungültig/abgelaufen/widerrufen.
-        // Öffentliche Repos funktionieren auch anonym (nur mit niedrigerem Limit)
+        // Öffentliche Repos funktionieren auch anonym (nur mit niedrigerem Limit),
+        // daher einmal ohne Token wiederholen und den Befund melden.
         if ($resp['body'] === false && ($resp['http_code'] ?? 0) === 401 && $this->getGithubToken() !== '') {
             $retry = $this->httpGetWith($url, $binary, false);
             $retry['token_invalid'] = true;
@@ -1149,9 +1150,9 @@ class AddonManager
             ];
             $context = stream_context_create($opts);
             $body    = @file_get_contents($url, false, $context);
-            // PHP 8.4+: $http_response_header ist deprecated (Entfernung ab 9.0 geplant),
-            // Ersatz http_get_last_response_headers(). Auf PHP < 8.4 existiert nur die
-            // Variable - daher Funktionsprüfung.
+            // PHP 8.4+: $http_response_header ist deprecated (Entfernung ab 9.0
+            // geplant), Ersatz http_get_last_response_headers(). Auf PHP < 8.4
+            // existiert nur die Variable - daher Funktionsprüfung.
             $respHeaders = function_exists('http_get_last_response_headers')
                 ? http_get_last_response_headers()
                 : ($http_response_header ?? null);

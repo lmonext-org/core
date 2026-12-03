@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_settings.php
- * Fileversion: 1.20.0
+ * Fileversion: 1.20.1
  *
  * PHP version 8.2
  *
@@ -119,7 +119,17 @@ if ($action === 'save_liga_settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 // KO-spezifisch
                 $save('KlFin',      isset($_POST['KlFin'])      ? '1' : '0');
                 $save('playdown',   isset($_POST['playdown'])   ? '1' : '0');
-                $save('playoffmode', trim($_POST['playoffmode'] ?? '0'));
+                $newPo = (int)trim($_POST['playoffmode'] ?? '0');
+                if ($newPo < 0 || $newPo > 3) { $newPo = 0; }
+                $sOld = $db->prepare('SELECT option_value FROM '.tbl('liga_options').' WHERE liga_id=? AND option_key="playoffmode"');
+                $sOld->execute([$lid]);
+                $oldPo = (int)($sOld->fetchColumn() ?: 0);
+                $save('playoffmode', (string)$newPo);
+                // Bereits angelegte Best-of-Spiele auf das neue Heimrecht-Schema umstellen
+                if ($newPo !== $oldPo) {
+                    require_once __DIR__ . '/handler_ko.php';
+                    koReorientLegs($db, $lid, $newPo);
+                }
                 break;
 
             case 'spielsystem':

@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.40.1
+ * Fileversion: 1.40.3
  *
  * PHP version 8.2
  *
@@ -14,6 +14,8 @@
 declare(strict_types=1);
 
 namespace LMOnext\Liga;
+
+require_once __DIR__ . '/KoSeries.php';
 
 /**
  * Extracted from the legacy frontend/data_liga.php.
@@ -462,7 +464,7 @@ trait RenderViewsTrait
                     'spieltagStart' => $st['start'] ?? null,
                 ];
             }
-            $rounds[] = ['roundName' => h(self::roundDisplayName($st, $isKO, $maxNr)), 'pairings' => $pairings];
+            $rounds[] = ['roundName' => h(self::roundDisplayName($st, $isKO, $maxNr)), 'pairings' => $pairings, 'modus' => (int)($st['modus'] ?? 1)];
         }
     
         // Nur die Paarungslisten fürs Umsortieren extrahieren, roundName separat behalten
@@ -490,23 +492,29 @@ trait RenderViewsTrait
                 $heim    = self::partieTeamNameWithLogo($group[0], 'heim', $showLogos);
                 $gast    = self::partieTeamNameWithLogo($group[0], 'gast', $showLogos);
     
-                $hTotal     = 0;
-                $gTotal     = 0;
-                $allPlayed  = !empty($group);
-                $statusVal  = 0;
+                // Serienergebnis ueber Team-ID (Best of: gewonnene Spiele, sonst Tore);
+                // Team A (= Heim des ersten Spiels) steht links, unabhaengig vom
+                // wechselnden Heimrecht der einzelnen Spiele.
+                $series    = \LMOnext\Liga\KoSeries::evaluate($group, (int)($round['modus'] ?? 1));
+                $statusVal = 0;
                 foreach ($group as $p) {
-                    if ($p['h_tore'] === null || $p['g_tore'] === null) {
-                        $allPlayed = false;
-                    } else {
-                        $hTotal += (int)$p['h_tore'];
-                        $gTotal += (int)$p['g_tore'];
-                    }
                     if ((int)($p['status'] ?? 0) !== 0) {
                         $statusVal = (int)$p['status'];
                     }
                 }
-                $suffix = $allPlayed ? self::statusSuffix(['h_tore' => $hTotal, 'g_tore' => $gTotal, 'status' => $statusVal]) : '';
-                $score  = $allPlayed ? h((string)$hTotal) . ' : ' . h((string)$gTotal) . h($suffix) : '- : -';
+                $showScore = ((int)($round['modus'] ?? 1) >= 3) ? $series['played'] > 0 : $series['complete'];
+                $suffix = $series['complete'] ? self::statusSuffix(['h_tore' => $series['scoreA'], 'g_tore' => $series['scoreB'], 'status' => $statusVal]) : '';
+                $score  = $showScore ? h((string)$series['scoreA']) . ' : ' . h((string)$series['scoreB']) . h($suffix) : '- : -';
+                // Freilos-Paarung (Marker-Label, siehe config_loader.php): kein Spiel,
+                // kein Ergebnis - Badge statt "- : -".
+                if (defined('KO_FREILOS_MARKER')
+                    && ((string)($group[0]['heim_label'] ?? '') === KO_FREILOS_MARKER
+                        || (string)($group[0]['gast_label'] ?? '') === KO_FREILOS_MARKER)) {
+                    $score = '<span class="freilos-badge" style="display:inline-block;background:var(--green-bg,#ecfdf5);'
+                           . 'border:1px solid var(--green,#10b981);color:var(--green-text,#047857);'
+                           . 'border-radius:var(--radius);padding:1px 8px;font-size:.78rem;font-weight:600">'
+                           . h(tf('liga_freilos_label')) . '</span>';
+                }
     
                 $kickoff = '';
                 if ($showKickoff) {

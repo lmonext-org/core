@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_wizard.php
- * Fileversion: 1.4.1
+ * Fileversion: 1.5.0
  *
  * PHP version 8.2
  *
@@ -351,7 +351,20 @@ $stepLabels = [t('wiz_step_label_1'), t('wiz_step_label_2'), t('wiz_step_label_3
               </div>
             </div>
 <?php
-            } ?>
+            }
+            $wizPoMode = (string)($wiz['options']['playoffmode'] ?? $wiz['tpl_options']['playoffmode'] ?? '0'); ?>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-top:14px">
+              <div style="flex:1">
+                <strong style="font-size:.9rem"><?php echo h(t('wiz_label_playoffmode')); ?></strong>
+                <span style="font-size:.78rem;color:var(--muted);margin-left:10px"><?php echo h(t('wiz_hint_playoffmode')); ?></span>
+              </div>
+              <select name="playoffmode" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 10px;font-size:.85rem">
+                <option value="0"<?php echo $wizPoMode === '0' ? ' selected' : ''; ?>><?php echo h(t('ls_opt_mod_111')); ?></option>
+                <option value="1"<?php echo $wizPoMode === '1' ? ' selected' : ''; ?>><?php echo h(t('ls_opt_mod_221')); ?></option>
+                <option value="2"<?php echo $wizPoMode === '2' ? ' selected' : ''; ?>><?php echo h(t('ls_opt_mod_22111')); ?></option>
+                <option value="3"<?php echo $wizPoMode === '3' ? ' selected' : ''; ?>><?php echo h(t('ls_opt_mod_232')); ?></option>
+              </select>
+            </div>
             <div style="margin-top:14px;padding:12px 16px;background:#3b82f618;border:1px solid #3b82f644;border-radius:var(--radius);font-size:.82rem;color:#93c5fd">
               <?= t('wiz_dummy_info') ?>
             </div>

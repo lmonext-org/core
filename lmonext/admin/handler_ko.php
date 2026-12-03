@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_ko.php
- * Fileversion: 1.4.1
+ * Fileversion: 1.5.1
  *
  * PHP version 8.2
  *
@@ -83,32 +83,76 @@ function renderKoTeamPicker(int $pIdx, string $slot, int $teamId, string $label,
  * Gibt zurück ob Team A (true) oder Team B (false) in Spiel $s Heimrecht hat.
  *
  * Playoff-Modi (LMO-Quelltext):
- *   0 = 1-1-1-...      A,B,A,B,A,B,A   (alternierend, A beginnt)
- *   1 = 2-2-1          A,A,B,B,A[,B,A] (Best-of-5; bei Best-of-7 wie Modus 2)
- *   2 = 2-2-1-1-1      A,A,B,B,A,B,A   (Best-of-7)
- *   3 = 2-3-2          A,A,B,B,B,A,A   (Best-of-7)
+ *   0 = 1-1-1-...      A,B,A,B,A,B,A  (alternierend, A beginnt)
+ *   1 = 2-2-1           A,A,B,B,A[,B,A] (Best-of-5; bei Best-of-7 wie Modus 2, laut Originalanzeige)
+ *   2 = 2-2-1-1-1       A,A,B,B,A,B,A  (Best-of-7)
+ *   3 = 2-3-2           A,A,B,B,B,A,A  (Best-of-7)
  *
  * Bei Modus 2 (Hin+Rück) und Modus 1 (Einzelspiel) wird playoffmode ignoriert.
  */
 function koHeimatTeamA(int $spielNr, int $rundeModus, int $playoffMode): bool {
-    // Einzelspiel oder Hin-Rückspiel: festes Schema
-    if ($rundeModus <= 2) {
-        return $spielNr === 1; // Spiel 1 immer A:Heim, Spiel 2 B:Heim (Rückspiel)
+    require_once dirname(__DIR__) . '/src/Liga/KoSeries.php';
+    return \LMOnext\Liga\KoSeries::heimatTeamA($spielNr, $rundeModus, $playoffMode);
+}
+
+
+/**
+ * Richtet die Heimrechte bereits angelegter Best-of-Spiele (Runden mit
+ * Modus 3/5/7) nach dem Heimrecht-Schema $playoffMode neu aus. Team A ist
+ * immer die Heim-Mannschaft von Spiel 1. Ist ein Spiel anders herum
+ * eingetragen als das Schema verlangt, werden Heim/Gast samt Tore, Labels
+ * und seitenbezogener Zusatzdaten getauscht - die Ergebnisse bleiben damit
+ * beim richtigen Team.
+ *
+ * @return int Anzahl der gedrehten Spiele
+ */
+function koReorientLegs(PDO $db, int $ligaId, int $playoffMode) : int
+{
+    $swapped = 0;
+    $sST = $db->prepare('SELECT id, modus FROM '.tbl('liga_spieltage').' WHERE liga_id=? AND modus>=3');
+    $sST->execute([$ligaId]);
+    foreach ($sST->fetchAll() as $st) {
+        $sP = $db->prepare('SELECT id, heim_id, heim_label, gast_id, gast_label, h_tore, g_tore, extra_data, spiel_nr
+                              FROM '.tbl('liga_partien').' WHERE spieltag_id=?');
+        $sP->execute([(int)$st['id']]);
+        $pairs = [];
+        foreach ($sP->fetchAll() as $p) {
+            $parts = explode('_', (string)$p['spiel_nr']);
+            if (count($parts) !== 2) { continue; }
+            $pairs[(int)$parts[0]][(int)$parts[1]] = $p;
+        }
+        foreach ($pairs as $legs) {
+            if (!isset($legs[1])) { continue; }
+            $aId = $legs[1]['heim_id']; $aLabel = $legs[1]['heim_label'];
+            foreach ($legs as $nr => $p) {
+                if ($nr === 1) { continue; }
+                $wantAHome = koHeimatTeamA($nr, (int)$st['modus'], $playoffMode);
+                $isAHome = ($aId !== null) ? ($p['heim_id'] !== null && (int)$p['heim_id'] === (int)$aId)
+                                           : ($p['heim_label'] === $aLabel);
+                if ($wantAHome === $isAHome) { continue; }
+                $extra = $p['extra_data'];
+                if (is_string($extra) && $extra !== '') {
+                    $dec = json_decode($extra, true);
+                    if (is_array($dec)) {
+                        $swapHG = static function (array $a) use (&$swapHG) : array {
+                            if (array_key_exists('h', $a) && array_key_exists('g', $a)) {
+                                [$a['h'], $a['g']] = [$a['g'], $a['h']];
+                                return $a;
+                            }
+                            foreach ($a as $k => $v) { if (is_array($v)) { $a[$k] = $swapHG($v); } }
+                            return $a;
+                        };
+                        $dec = $swapHG($dec);
+                        $extra = json_encode($dec, JSON_UNESCAPED_UNICODE);
+                    }
+                }
+                $u = $db->prepare('UPDATE '.tbl('liga_partien').' SET heim_id=?, heim_label=?, gast_id=?, gast_label=?, h_tore=?, g_tore=?, extra_data=? WHERE id=?');
+                $u->execute([$p['gast_id'], $p['gast_label'], $p['heim_id'], $p['heim_label'], $p['g_tore'], $p['h_tore'], $extra, (int)$p['id']]);
+                $swapped++;
+            }
+        }
     }
-
-    // Best-of: Heimrechtschema je nach playoffMode
-    // $spielNr ist 1-basiert
-    switch ($playoffMode) {
-        case 1: // 2-2-1 (Best-of-5: A,A,B,B,A; Best-of-7 wie Modus 2: A,A,B,B,A,B,A)
-        case 2: // 2-2-1-1-1 (Best-of-7: A,A,B,B,A,B,A)
-            return in_array($spielNr, [1, 2, 5, 7], true);
-
-        case 3: // 2-3-2 (Best-of-7: A,A,B,B,B,A,A)
-            return in_array($spielNr, [1, 2, 6, 7], true);
-
-        default: // 0 = 1-1-1-... (alternierend, A beginnt)
-            return $spielNr % 2 === 1;
-    }
+    return $swapped;
 }
 
 
@@ -183,7 +227,7 @@ if ($action === 'save_ko_runde' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $gTore  = isset($_POST['g_'.$i.'_'.$s]) && $_POST['g_'.$i.'_'.$s] !== ''
                     ? (int)$_POST['g_'.$i.'_'.$s] : null;
                 $zeit   = trim($_POST['at_'.$i.'_'.$s] ?? '');
-                $zeitDb = $zeit !== '' ? str_replace('T', ' ', $zeit).':00' : null;
+                $zeitDb = parseAnstossInput($zeit);
 
                 $status  = (int)($_POST['status_'.$i.'_'.$s] ?? 0);
                 if ($status < 0 || $status > 2) { $status = 0; }

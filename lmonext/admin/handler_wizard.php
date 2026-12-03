@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_wizard.php
- * Fileversion: 1.5.0
+ * Fileversion: 1.6.0
  *
  * PHP version 8.2
  *
@@ -176,6 +176,9 @@ if ($action === 'create_liga') {
                 $spieltage[$r] = ['pairs' => $pairs, 'modus' => $mod];
             }
             $_SESSION['wiz']['spieltage'] = $spieltage;
+            $poMode = (int)($_POST['playoffmode'] ?? 0);
+            if ($poMode < 0 || $poMode > 3) { $poMode = 0; }
+            $_SESSION['wiz']['options']['playoffmode'] = (string)$poMode;
         }
         $wiz    = $_SESSION['wiz'];
         // Vorlagen-Optionen mit übernehmen

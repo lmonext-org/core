@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/en.php
- * Fileversion: 1.57.16
+ * Fileversion: 1.57.18
  *
  * PHP version 8.2
  *
@@ -433,6 +433,8 @@ return [
 
     // ── Matchday / enter results (view_spieltag.php, handler_ko.php) ────────
     'sp_not_found'                   => 'Matchday not found.',
+    'sp_time_24h_hint'               => 'Enter the time in 24-hour format, e.g. 20:45.',
+    'sp_date_required_hint'          => 'Please enter a date first, otherwise the time is not saved.',
     'sp_label_round'                 => 'Round',
     'sp_label_matchday'              => 'Matchday',
     'sp_final_and_third'             => '🏆 Final + 🥉 Third-place match',
@@ -585,6 +587,8 @@ return [
     'wiz_uefa24_note'      => '🏆 <strong>UEFA 24-team mode:</strong> Play-off round (8 teams from places 9–24) + 4 KO rounds with home & away legs, final as a single match.',
     'wiz_step3_ko_desc'    => 'Choose the match mode for each round. Pairings are created automatically with dummy teams and can be edited afterwards in the matchday view.',
     'wiz_label_spielmodus' => 'Match mode:',
+    'wiz_label_playoffmode' => 'Best-of home-advantage order:',
+    'wiz_hint_playoffmode' => '(applies to rounds with Best of 3/5/7)',
     'wiz_dummy_info'       => 'ℹ️ Round 1 is filled pairwise with the entered teams (team 1 vs 2, 3 vs 4, …). All further rounds get dummy pairings (<code>___</code>) which are replaced once the winners are determined.',
 
     'wiz_session_expired' => 'Session expired.',

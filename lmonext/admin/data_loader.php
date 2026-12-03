@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: data_loader.php
- * Fileversion: 1.17.5
+ * Fileversion: 1.17.6
  *
  * PHP version 8.2
  *
@@ -12,6 +12,8 @@
  * @license   GPL-3.0-only
  *
  */
+
+require_once dirname(__DIR__) . '/src/Liga/KoSeries.php';
 
 // ── Daten laden ───────────────────────────────────────────────────────────────
 $flash = getFlash();
@@ -235,40 +237,20 @@ if (isLoggedIn()) {
                                 continue;
                             }
 
-                            // Prüfen ob alle Spiele dieser Paarung Ergebnisse haben
-                            $allPlayed = true;
-                            foreach ($parts as $p) {
-                                $hT = $p['h_tore']; $gT = $p['g_tore'];
-                                // Nicht gespielt: NULL oder -1 (LMO-Legacy)
-                                if ($hT === null || $gT === null || (int)$hT === -1 || (int)$gT === -1) {
-                                    $allPlayed = false; break;
-                                }
-                            }
-                            if (!$allPlayed) { continue; } // Unvollständig → kein Filter
-
-                            // Erste Partie: Team A = heim, Team B = gast
+                            // Serienauswertung ueber Team-ID (Best of: Siege, sonst Tore).
+                            // Nicht gespielte Restspiele einer bereits entschiedenen
+                            // Best-of-Serie werden ignoriert.
                             $teamA = (int)$parts[0]['heim_id'];
                             $teamB = (int)$parts[0]['gast_id'];
-
-                            // Überspringen wenn Dummy-Team involviert
                             if ($teamA === $dummyId || $teamB === $dummyId) { continue; }
 
-                            // Gesamttore aufsummieren (Heimrecht wechselt bei HR – korrekt durch DB-Werte)
-                            // Bei Hin+Rückspiel: Tore für Team A aus beiden Partien addieren
-                            $torA = 0; $torB = 0;
-                            foreach ($parts as $p) {
-                                $hId = (int)$p['heim_id'];
-                                $gId = (int)$p['gast_id'];
-                                $hT  = (int)$p['h_tore'];
-                                $gT  = (int)$p['g_tore'];
-                                if ($hId === $teamA) { $torA += $hT; $torB += $gT; }
-                                else                 { $torA += $gT; $torB += $hT; }
-                            }
+                            $res = \LMOnext\Liga\KoSeries::evaluate($parts, (int)($prevST['modus'] ?? 1));
+                            if (!$res['complete']) { continue; } // Unvollstaendig -> kein Filter
 
-                            if ($torA > $torB)      { $winnerIds[$teamA] = true; $loserIds[$teamB] = true; }
-                            elseif ($torB > $torA)  { $winnerIds[$teamB] = true; $loserIds[$teamA] = true; }
+                            if ($res['winner'] === $teamA)      { $winnerIds[$teamA] = true; $loserIds[$teamB] = true; }
+                            elseif ($res['winner'] === $teamB)  { $winnerIds[$teamB] = true; $loserIds[$teamA] = true; }
                             else {
-                                // Gleichstand → beide behalten (Elfmeter/Verlängerung noch offen)
+                                // Gleichstand -> beide behalten (Elfmeter/Verlaengerung noch offen)
                                 $winnerIds[$teamA] = true;
                                 $winnerIds[$teamB] = true;
                             }

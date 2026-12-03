@@ -266,9 +266,9 @@ switch ($currentView) {
         $activeNr    = $currentNr !== null ? (int)$currentNr : null;
         $currentName = $spieltag !== null ? roundDisplayName($spieltag, $isKO, $maxNr) : '';
         $partien     = $spieltag !== null ? getSpieltagPartien((int)$spieltag['id']) : [];
-        // KO-Turniere: Hin- und Rückspiel einer Paarung stehen untereinander (wie im alten LMO)
-        // statt nach Datum über die ganze Runde verteilt - Paarungen in ihrer Nummerierung,
-        // Spiele einer Paarung nach Spielnummer.
+        // KO-Turniere: Hin- und Rückspiel einer Paarung stehen untereinander (wie im
+        // alten LMO) statt nach Datum über die ganze Runde verteilt - Paarungen in
+        // ihrer Nummerierung, Spiele einer Paarung nach Spielnummer.
         if ($isKO && !empty($partien)) {
             $sortiert = [];
             foreach (groupPartienByPairing($partien) as $gruppe) {
