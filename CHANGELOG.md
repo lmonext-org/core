@@ -1764,6 +1764,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/TournamentTrait.php
 
+- Changelog: 1.0.1 - KO-Rundennamen: roundDisplayName() benennt Runden nach ihrer Position vom Ende (Finale, Halbfinale, Viertelfinale, Achtelfinale, sonst "Runde N") statt nach der Teamanzahl. Dadurch heißen Zwischenrunde und Achtelfinale nicht mehr beide "Achtelfinale" (z. B. Champions-League-Modus).
 - Changelog: 1.0.0 - Initiale Version: Teil der Umstrukturierung von frontend/data_liga.php in fokussierte Traits (siehe frontend/data_liga.php 3.0.0 für den vollen Kontext der Umstellung). KO-Turnier-Hilfsfunktionen (koRoundName, roundDisplayName, groupPartienByPairing, reorderBracketPairings, renderBracketView).
 
 ## template/addon/ewige/standard.tpl.php

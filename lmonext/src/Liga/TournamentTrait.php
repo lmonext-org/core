@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/TournamentTrait.php
- * Fileversion: 1.0.0
+ * Fileversion: 1.0.1
  *
  * PHP version 8.2
  *
@@ -45,9 +45,19 @@ trait TournamentTrait
         if (!$isKO) {
             return tf('liga_label_matchday', ['n' => $st['nummer']]);
         }
-        $isFinal   = (int)$st['nummer'] === $maxNr;
-        $teamCount = (int)($st['pairing_count'] ?? 0) * 2;
-        return self::koRoundName($teamCount, $isFinal, (int)$st['nummer']);
+        // Rundenname nach Position vom Ende (Finale, Halbfinale, Viertelfinale,
+        // Achtelfinale), nicht nach Teamanzahl: Bei Modi wie der Champions League
+        // hat die Zwischenrunde (Plätze 9-24) ebenfalls 16 Teams wie das
+        // anschließende Achtelfinale - nach Teamanzahl hiessen beide "Achtelfinale".
+        $nr      = (int)$st['nummer'];
+        $fromEnd = $maxNr - $nr + 1;
+        return match (true) {
+            $fromEnd <= 1 => tf('liga_round_finale'),
+            $fromEnd === 2 => tf('liga_round_halbfinale'),
+            $fromEnd === 3 => tf('liga_round_viertelfinale'),
+            $fromEnd === 4 => tf('liga_round_achtelfinale'),
+            default        => tf('liga_round_generic', ['n' => $nr]),
+        };
     }
     /**
      * Gruppiert Partien einer Runde nach Paarung (dem Teil von spiel_nr vor dem
