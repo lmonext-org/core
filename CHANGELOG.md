@@ -702,6 +702,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_spieltag.php
 
+- Changelog: 1.14.0 - KO-Ergebniseingabe: Heimrecht-Reihenfolge der Best-of-Spiele folgt jetzt der Einstellung playoffmode (Anzeige wie Speicherung, vorher fest abwechselnd). Bei entschiedener Serie werden die nicht gespielten Restspiele abgeblendet.
 - Changelog: 1.13.1 - Anstoßzeit: Die Uhrzeit ist jetzt ein Textfeld im 24-Stunden-Format (HH:MM) statt eines nativen type="time"-Feldes, das bei 12-Stunden-Systemeinstellung nur AM/PM anbot (Meldung im Forum: 20:45 war nicht eingebbar). Eingaben wie 2045, 20.45 oder 8 werden normalisiert, der Doppelpunkt wird beim Tippen ergänzt, ungültige Zeiten werden vor dem Speichern gemeldet. BUGFIX: Bei leerer Uhrzeit entstand "YYYY-MM-DDT" (der Fallback "00:00" griff bei leerem String nie); nur Datum wird jetzt als 00:00 gespeichert. Eine Uhrzeit ohne Datum wird gemeldet statt still verworfen. Neu hinzugefügte KO-Zeilen setzen die Feld-ID im Handler jetzt korrekt (bisher wurde pIdx/s erst beim Ereignis aufgelöst).
 - Changelog: 1.13.0 - Reguläre Liga: neues Eingabefeld "Notiz zum Spiel" je Partie (bisher nur bei KO-Turnieren und per Import vorhanden). Die Notiz erscheint im Frontend als 📝-Symbol mit Tooltip.
 - Changelog: 1.12.4 - Status-Auswahl nutzt bei Handball-Ligen "n.7m" (sp_status_ie_handball / sp_status_ie_short_handball); die Sportart-Zuordnung ist als Liste (Eishockey, Handball) umgesetzt.
@@ -1033,6 +1034,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/de.php
 
+- Changelog: 1.58.19 - Neuer Text sp_series_decided.
 - Changelog: 1.58.18 - Neue Texte wiz_label_playoffmode und wiz_hint_playoffmode.
 - Changelog: 1.58.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
 - Changelog: 1.58.16 - Neue Schlüssel sport_err_* (Prüfmeldungen der Sport-Profile).
@@ -1172,6 +1174,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/en.php
 
+- Changelog: 1.57.19 - New text sp_series_decided.
 - Changelog: 1.57.18 - New texts wiz_label_playoffmode and wiz_hint_playoffmode.
 - Changelog: 1.57.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
 - Changelog: 1.57.16 - Neue Schlüssel sport_err_* (Prüfmeldungen der Sport-Profile).
@@ -1506,6 +1509,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## liga.php
 
+- Changelog: 3.30.2 - Ergebnisansicht (KO): Ist eine Best-of-Serie entschieden, werden die restlichen nicht gespielten Spiele dieser Paarung nicht mehr angezeigt.
 - Changelog: 3.30.1 - KO-Turniere: In der Ergebnisse-Ansicht stehen Hin- und Rückspiel einer Paarung direkt untereinander (Paarungen nach Nummer, Spiele nach Spielnummer) statt nach Datum sortiert.
 - Changelog: 3.30.0 - Neue Liga-Option "Ergebnisse und Tabelle auf einer Seite" (Option ErgebnisTabelle): Die Ergebnisse-Ansicht zeigt unter den Ergebnissen des gewählten Spieltags die Tabelle für diesen Spieltag, mit Auswahl Gesamt/Heim/Auswärts/Hinrunde/Rückrunde darüber (soweit in den Liga-Einstellungen aktiviert). Der eigene Tabellen-Reiter entfällt dann; nicht bei KO-Turnieren.
 - Changelog: 3.29.1 - Bugfix (gemeldet: Freilos-Begegnungen bei KO-Turnieren - ein Team ohne echten Gegner - wurden auf der Ergebnisseite trotzdem angezeigt): der Filter verlangte bisher BEIDE Seiten leer (partieIsEmptyPlaceholder()), ein Freilos hat aber nur EINE leere Seite. Nutzt jetzt partieHasEmptySide().

@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/en.php
- * Fileversion: 1.57.18
+ * Fileversion: 1.57.19
  *
  * PHP version 8.2
  *
@@ -448,6 +448,7 @@ return [
     'sp_winners_and_losers_from'     => '🏆 Winners & losers from round {round} ({count} teams) – final and 3rd-place match',
     'sp_leg_home'                    => 'First leg',
     'sp_leg_away'                    => 'Second leg',
+    'sp_series_decided'              => 'Series already decided - this game is no longer needed',
     'sp_game_n'                      => 'Game {n}',
     'sp_status_normal'               => '– normal –',
     'sp_status_ie'                   => 'On penalties',

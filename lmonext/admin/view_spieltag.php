@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_spieltag.php
- * Fileversion: 1.13.1
+ * Fileversion: 1.14.0
  *
  * PHP version 8.2
  *
@@ -192,6 +192,16 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
             </p>
 <?php
             }
+            // Heimrecht-Schema der Best-of-Serien (liga_options.playoffmode) - das
+            // Formular muss dieselbe Reihenfolge zeigen, nach der save_ko_runde die
+            // Spiele speichert, sonst landen eingegebene Tore bei der falschen Mannschaft.
+            require_once dirname(__DIR__) . '/src/Liga/KoSeries.php';
+            $koPlayoffMode = 0;
+            try {
+                $sPo = getDB()->prepare('SELECT option_value FROM '.tbl('liga_options').' WHERE liga_id=? AND option_key="playoffmode"');
+                $sPo->execute([$lid]);
+                $koPlayoffMode = (int)($sPo->fetchColumn() ?: 0);
+            } catch (Throwable $e) { $koPlayoffMode = 0; }
             // Paarungen ausgeben
             $pIdx = 0;
             foreach ($paarungen as $pNr => $spiele) {
@@ -208,6 +218,14 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
                     $paarHeimLabel = $spiele[1]['heim_label'] ?? '';
                     $paarGastId    = $spiele[1]['gast_id']    ? (int)$spiele[1]['gast_id']    : 0;
                     $paarGastLabel = $spiele[1]['gast_label'] ?? '';
+                }
+                // Best of 3/5/7: Ist die Serie entschieden, sind die restlichen
+                // (nicht gespielten) Spiele nicht mehr noetig und werden abgeblendet.
+                $serieEntschieden = false;
+                if ($currentModus > 2) {
+                    $legsOrdered = $spiele;
+                    ksort($legsOrdered);
+                    $serieEntschieden = \LMOnext\Liga\KoSeries::evaluate(array_values($legsOrdered), $currentModus)['winner'] !== 0;
                 }
                 $heimIsPlaceholder = ($paarHeimId === 0);
                 $gastIsPlaceholder = ($paarGastId === 0);
@@ -267,14 +285,15 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
                         $spielGast = $s === 1 ? $gastName : $heimName;
                     } elseif ($currentModus > 2) {
                         $spielLbl  = t('sp_game_n', ['n' => $s]);
-                        $spielHeim = ($s % 2 === 1) ? $heimName : $gastName;
-                        $spielGast = ($s % 2 === 1) ? $gastName : $heimName;
+                        $aHeim     = \LMOnext\Liga\KoSeries::heimatTeamA($s, $currentModus, $koPlayoffMode);
+                        $spielHeim = $aHeim ? $heimName : $gastName;
+                        $spielGast = $aHeim ? $gastName : $heimName;
                     } else {
                         $spielLbl  = '';
                         $spielHeim = $heimName;
                         $spielGast = $gastName;
                     } ?>
-                <div class="ko-spiel-zeile" style="display:grid;grid-template-columns:<?= $currentModus > 1 ? '84px ' : '' ?>minmax(120px,1fr) 54px 16px 54px minmax(120px,1fr) 160px;gap:6px;align-items:center;margin-bottom:6px;padding:6px 8px;background:var(--bg);border-radius:var(--radius)">
+                <div class="ko-spiel-zeile"<?php echo ($serieEntschieden && $hTore === '' && $gTore === '') ? ' title="' . h(t('sp_series_decided')) . '" data-series-decided="1"' : ''; ?> style="<?php echo ($serieEntschieden && $hTore === '' && $gTore === '') ? 'opacity:.4;' : ''; ?>display:grid;grid-template-columns:<?= $currentModus > 1 ? '84px ' : '' ?>minmax(120px,1fr) 54px 16px 54px minmax(120px,1fr) 160px;gap:6px;align-items:center;margin-bottom:6px;padding:6px 8px;background:var(--bg);border-radius:var(--radius)">
                   <?php if ($currentModus > 1) { ?><span style="font-size:.76rem;color:var(--muted);font-style:italic"><?= h($spielLbl) ?></span><?php } ?>
                   <span class="ko-heim-name" style="font-size:.85rem;font-weight:500;text-align:right;padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="<?= h($spielHeim) ?>"><?= h($spielHeim) ?></span>
                   <input type="number" name="h_<?= $pIdx ?>_<?= $s ?>" value="<?= h((string)$hTore) ?>"
@@ -331,6 +350,14 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
         const koTeams   = <?= json_encode(array_values($dropdownTeams)) ?>;
         const allKoTeams = <?= json_encode(array_values($allTeams)) ?>; // Fallback
         let   koModus   = <?= $currentModus ?>;
+        const koPlayoffMode = <?php echo (int)$koPlayoffMode; ?>;
+        // Heimrecht-Schema wie KoSeries::heimatTeamA(): true = Team A (Paarung links) hat Heimrecht
+        function koAHome(s, modus) {
+          if (modus <= 2) { return s === 1; }
+          if (koPlayoffMode === 1 || koPlayoffMode === 2) { return [1, 2, 5, 7].includes(s); }
+          if (koPlayoffMode === 3) { return [1, 2, 6, 7].includes(s); }
+          return s % 2 === 1;
+        }
 
         const i18nSp = {
           pairingLabelTpl:      <?= json_encode(t('sp_pairing_label')) ?>,
@@ -457,7 +484,7 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
           const h = koGetName('heim', pIdx);
           const g = koGetName('gast', pIdx);
           if (modus === 2) { return s === 1 ? [h, g] : [g, h]; }
-          if (modus > 2)   { return s % 2 === 1 ? [h, g] : [g, h]; }
+          if (modus > 2)   { return koAHome(s, modus) ? [h, g] : [g, h]; }
           return [h, g];
         }
 
@@ -473,7 +500,7 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
               : '';
             let sHeim, sGast;
             if (modus === 2) { sHeim = s===1?heimName:gastName; sGast = s===1?gastName:heimName; }
-            else if (modus > 2) { sHeim = s%2===1?heimName:gastName; sGast = s%2===1?gastName:heimName; }
+            else if (modus > 2) { sHeim = koAHome(s, modus)?heimName:gastName; sGast = koAHome(s, modus)?gastName:heimName; }
             else { sHeim = heimName; sGast = gastName; }
 
             const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -506,7 +533,7 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
             const s = i + 1;
             let sH, sG;
             if (koModus === 2) { sH = s===1?h:g; sG = s===1?g:h; }
-            else if (koModus > 2) { sH = s%2===1?h:g; sG = s%2===1?g:h; }
+            else if (koModus > 2) { sH = koAHome(s, koModus)?h:g; sG = koAHome(s, koModus)?g:h; }
             else { sH = h; sG = g; }
             const hnEl = row.querySelector('.ko-heim-name');
             const gnEl = row.querySelector('.ko-gast-name');

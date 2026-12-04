@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/de.php
- * Fileversion: 1.58.18
+ * Fileversion: 1.58.19
  *
  * PHP version 8.2
  *
@@ -449,6 +449,7 @@ return [
     'sp_winners_and_losers_from'     => '🏆 Sieger & Verlierer aus Runde {round} ({count} Teams) – Finale und Spiel um Platz 3',
     'sp_leg_home'                    => 'Hinspiel',
     'sp_leg_away'                    => 'Rückspiel',
+    'sp_series_decided'              => 'Serie bereits entschieden - dieses Spiel wird nicht mehr benötigt',
     'sp_game_n'                      => 'Spiel {n}',
     'sp_status_normal'               => '– normal –',
     'sp_status_ie'                   => 'i.E. (nach Elfmeterschießen)',

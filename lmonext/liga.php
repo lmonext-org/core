@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: liga.php
- * Fileversion: 3.30.1
+ * Fileversion: 3.30.2
  *
  * PHP version 8.2
  *
@@ -277,6 +277,23 @@ switch ($currentView) {
                 foreach ($gruppe as $eintrag) { $sortiert[] = $eintrag; }
             }
             $partien = $sortiert;
+        }
+        // Best of 3/5/7: Ist eine Serie entschieden (Siege erreicht), werden die
+        // restlichen, nicht gespielten Spiele dieser Paarung nicht mehr angezeigt.
+        if ($isKO && !empty($partien) && (int)($spieltag['modus'] ?? 0) > 2) {
+            require_once __DIR__ . '/src/Liga/KoSeries.php';
+            $sichtbar = [];
+            foreach (groupPartienByPairing($partien) as $gruppe) {
+                usort($gruppe, static fn(array $x, array $y) =>
+                    (int)(explode('_', (string)$x['spiel_nr'])[1] ?? 0) <=> (int)(explode('_', (string)$y['spiel_nr'])[1] ?? 0));
+                $entschieden = \LMOnext\Liga\KoSeries::evaluate($gruppe, (int)$spieltag['modus'])['winner'] !== 0;
+                foreach ($gruppe as $eintrag) {
+                    $gespielt = $eintrag['h_tore'] !== null && $eintrag['g_tore'] !== null;
+                    if ($entschieden && !$gespielt) { continue; }
+                    $sichtbar[] = $eintrag;
+                }
+            }
+            $partien = $sichtbar;
         }
         // _liga_id für die sport-profil-abhängige Ergebnis-Anzeige (Beitrag:
         // Torsten Hofmann, siehe RenderViewsTrait::formatScore()) - getSpieltagPartien()
