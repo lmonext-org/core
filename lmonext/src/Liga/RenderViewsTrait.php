@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.40.3
+ * Fileversion: 1.40.4
  *
  * PHP version 8.2
  *
@@ -997,7 +997,7 @@ trait RenderViewsTrait
                     'Gast'         => self::partieTeamNameWithLogo($p, 'gast', $showLogos),
                     'Ergebnis'     => $score,
                     'ErgebnisOffenClass' => $gespielt ? '' : ' ergebnis-offen',
-                    'CompareIcon'  => \renderH2hIcon($hId, $gId, $heimRaw, $gastRaw, $showLogos),
+                    'CompareIcon'  => \renderH2hIcon($hId, $gId, $heimRaw, $gastRaw, $showLogos, (int)($p['_liga_id'] ?? $ligaId)),
                 ]);
             }
             $contentHtml = renderPartial('team_schedule_table', ['Rows' => $rowsHtml]) . \renderH2hModalAssets();

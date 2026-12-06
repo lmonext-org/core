@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: frontend/data_liga.php
- * Fileversion: 3.12.2
+ * Fileversion: 3.12.3
  *
  * PHP version 8.2
  *
@@ -125,18 +125,22 @@ function buildHeadToHeadPayload(int $idA, int $idB, string $nameA, string $nameB
     return (string)($result['json'] ?? '{}');
 }
 
-function renderH2hIcon(int $heimId, int $gastId, string $heimName, string $gastName, bool $showLogos = false) : string
+// $ligaId (0 = aktuelle Liga aus liga.php): das teamvergleich-Addon wertet die
+// Liga-Option "ShowH2H" aus (Teamvergleich pro Liga abschaltbar, Default an).
+function renderH2hIcon(int $heimId, int $gastId, string $heimName, string $gastName, bool $showLogos = false, int $ligaId = 0) : string
 {
+    if ($ligaId <= 0) { $ligaId = (int)($GLOBALS['lmoCurrentLigaId'] ?? 0); }
     $result = doHook('liga.compare_icon', [
         'heim_id' => $heimId, 'gast_id' => $gastId, 'heim_name' => $heimName,
-        'gast_name' => $gastName, 'show_logos' => $showLogos, 'html' => '',
+        'gast_name' => $gastName, 'show_logos' => $showLogos, 'liga_id' => $ligaId, 'html' => '',
     ]);
     return (string)($result['html'] ?? '');
 }
 
-function renderH2hModalAssets() : string
+function renderH2hModalAssets(int $ligaId = 0) : string
 {
-    $result = doHook('liga.compare_modal_assets', ['html' => '']);
+    if ($ligaId <= 0) { $ligaId = (int)($GLOBALS['lmoCurrentLigaId'] ?? 0); }
+    $result = doHook('liga.compare_modal_assets', ['liga_id' => $ligaId, 'html' => '']);
     return (string)($result['html'] ?? '');
 }
 

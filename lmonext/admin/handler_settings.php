@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_settings.php
- * Fileversion: 1.20.1
+ * Fileversion: 1.20.2
  *
  * PHP version 8.2
  *
@@ -71,6 +71,12 @@ if ($action === 'save_liga_settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $save('Actual',     trim($_POST['Actual']       ?? '1'));
                 $save('Ergebnis',   isset($_POST['Ergebnis'])   ? '1' : '0');
                 $save('ShowSpielfrei', isset($_POST['ShowSpielfrei']) ? '1' : '0');
+                // "ShowH2H" (Teamvergleich-Icon pro Liga, Default an) nur speichern, wenn
+                // das teamvergleich-Addon aktiv ist - ohne Addon ist die Checkbox
+                // ausgeblendet und der Wert wuerde sonst auf '0' zurueckgesetzt.
+                if (function_exists('addonManager') && addonManager()->isEnabled('teamvergleich')) {
+                    $save('ShowH2H', isset($_POST['ShowH2H']) ? '1' : '0');
+                }
                 $save('Plan',       isset($_POST['Plan'])       ? '1' : '0');
                 $save('Tabelle',    isset($_POST['Tabelle'])    ? '1' : '0');
                 $save('Kreuz',      isset($_POST['Kreuz'])      ? '1' : '0');

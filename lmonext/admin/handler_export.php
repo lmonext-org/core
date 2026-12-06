@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_export.php
- * Fileversion: 1.3.0
+ * Fileversion: 1.3.1
  *
  * PHP version 8.2
  *
@@ -71,7 +71,7 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
         'OnRun','MinusPoints','Direct','Champ','CL','CK','UC','AR','AB','namePkt','nameTor',
         'tableHinRueck','tableHeimAusw','ErgebnisTabelle','DatC','DatS','DatM','DatF','urlT','urlB','stats',
         'Plan','Ergebnis','mittore','favTeam','selTeam','ticker','icon','Graph','Kreuz',
-        'Tabelle','Ligastats','kurve1','kurve2','KlFin','playdown','playoffmode'];
+        'Tabelle','Ligastats','kurve1','kurve2','KlFin','playdown','playoffmode','ShowH2H'];
     // Rounds/Matches aus echten Daten
     $opts['Rounds']  = (string)$nRounds;
     $opts['Matches'] = (string)$nMatches;

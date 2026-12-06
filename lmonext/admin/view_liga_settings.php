@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_liga_settings.php
- * Fileversion: 1.25.0
+ * Fileversion: 1.26.0
  *
  * PHP version 8.2
  *
@@ -456,6 +456,12 @@ if ($tab === 'grundwerte') { ?>
               <td style="text-align:right;padding:7px 12px;font-size:.85rem;color:var(--muted)"><?= h(t('ls_label_show_spielfrei')) ?></td>
               <td style="padding:5px 10px"><input type="checkbox" name="ShowSpielfrei" value="1"<?= ($opts['ShowSpielfrei'] ?? '0') === '1' ?' checked':'' ?>></td>
             </tr>
+<?php if (function_exists('addonManager') && addonManager()->isEnabled('teamvergleich')) { ?>
+            <tr>
+              <td style="text-align:right;padding:7px 12px;font-size:.85rem;color:var(--muted)"><?php echo h(t('ls_label_show_h2h')); ?></td>
+              <td style="padding:5px 10px"><input type="checkbox" name="ShowH2H" value="1"<?php echo ($opts['ShowH2H'] ?? '1') === '1' ? ' checked' : ''; ?>></td>
+            </tr>
+<?php } ?>
             <tr>
               <td style="text-align:right;padding:7px 12px;font-size:.85rem;color:var(--muted)"><?= h(t('ls_label_kalender')) ?></td>
               <td style="padding:5px 10px"><input type="checkbox" name="Kalender" value="1"<?= $oc('Kalender')?' checked':'' ?>></td>

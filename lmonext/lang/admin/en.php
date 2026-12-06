@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/en.php
- * Fileversion: 1.57.19
+ * Fileversion: 1.57.20
  *
  * PHP version 8.2
  *
@@ -768,6 +768,7 @@ return [
     'ls_label_spieltagsdatum' => 'Matchday date',
     'ls_label_ergebnisse'     => 'Results',
     'ls_label_show_spielfrei' => 'Show bye teams',
+    'ls_label_show_h2h'       => 'Team comparison',
     'ls_label_tabelle'        => 'Table',
     'ls_label_show_logos'     => 'Show logo',
     'ls_label_kalender'       => 'Calendar',

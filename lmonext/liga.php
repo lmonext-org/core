@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: liga.php
- * Fileversion: 3.30.2
+ * Fileversion: 3.30.3
  *
  * PHP version 8.2
  *
@@ -78,6 +78,7 @@ if (isset($_GET['h2h_pdf']) && function_exists('addonManager') && addonManager()
 }
 
 $ligaId = (int)($_GET['id'] ?? 0);
+$GLOBALS['lmoCurrentLigaId'] = $ligaId; // fuer renderH2hIcon() (Liga-Option ShowH2H)
 $liga   = $ligaId > 0 ? getLigaById($ligaId) : null;
 
 if ($liga === null) {

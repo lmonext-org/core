@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_import_export.php
- * Fileversion: 1.15.0
+ * Fileversion: 1.15.1
  *
  * PHP version 8.2
  *
@@ -583,7 +583,7 @@ function parseL98(string $content): array {
         'tableHinRueck','tableHeimAusw','ErgebnisTabelle','DatC','DatS','DatM','DatF','urlT','urlB',
         'stats','Plan','Ergebnis','mittore','favTeam','selTeam','ticker','icon',
         'Graph','Kreuz','Tabelle','Ligastats','kurve1','kurve2','Actual','Title',
-        'Rounds','Matches','KlFin','playdown'];
+        'Rounds','Matches','KlFin','playdown','ShowH2H'];
     $ligaOptions = [];
     foreach ($optionKeys as $key) { if (isset($options[$key])) { $ligaOptions[$key] = $options[$key]; } }
     // Rounds aus tatsächlichen Daten

@@ -358,6 +358,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_export.php
 
+- Changelog: 1.3.1 - Die Liga-Option ShowH2H (Teamvergleich) wird in die .l98-Datei exportiert.
 - Changelog: 1.3.0 - KO-Export: GA/GB werden wie im alten LMO als Tore von Team A/Team B geschrieben (in Spielen, in denen Team B Heimrecht hat, getauscht), passend zum korrigierten Import.
 - Changelog: 1.2.5 - Option ErgebnisTabelle in die Liste der exportierten Optionen aufgenommen.
 - Changelog: 1.2.4 - Projektname auf "LMOnext" umgestellt (vorher "Online-Liga-Verwaltung Board" / "OLVBoard")
@@ -386,6 +387,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_import_export.php
 
+- Changelog: 1.15.1 - Die Liga-Option ShowH2H (Teamvergleich) wird beim .l98-Import übernommen.
 - Changelog: 1.15.0 - Bugfix (gemeldet: Europapokal-Import, Rückspiele mit vertauschten Toren, z.B. 0:9 statt 9:0 für den Auswärtssieger): GA/GB in KO-.l98-Dateien sind die Tore von Team A/Team B (nicht von Heim/Gast, wie im alten LMO). Wenn Team B Heimrecht hat (z.B. Rückspiel), werden Heim- und Gasttore (und Satzergebnisse) beim Import getauscht. Bereits importierte Turniere lassen sich über "In vorhandene Liga übernehmen" (mit "überschreiben") korrigieren. Hinweis: mit älteren LMOnext-Versionen exportierte KO-Dateien enthielten GA/GB als Heim/Gast - dort werden Rückspiele nach dieser Änderung vertauscht gelesen.
 - Changelog: 1.14.3 - Bugfix (gemeldet: Import eines KO-Turniers brach mit "Call to undefined function koHeimatTeamA()" ab): handler_ko.php wird jetzt per require_once explizit eingebunden, der Import hängt nicht mehr von der Ladereihenfolge ab.
 - Changelog: 1.14.2 - Option ErgebnisTabelle in die Liste der importierten Optionen aufgenommen.
@@ -458,6 +460,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_settings.php
 
+- Changelog: 1.20.2 - ShowH2H wird gespeichert (nur bei aktivem Addon teamvergleich).
 - Changelog: 1.20.1 - Wird die Best-of-Heimrecht-Folge (playoffmode) geändert, werden die vorhandenen Best-of-Spiele neu ausgerichtet, damit Ergebniseingabe und Ansichten die neue Auswahl übernehmen.
 - Changelog: 1.20.0 - Speichert die neue Option ErgebnisTabelle.
 - Changelog: 1.19.0 - Akzeptiert jetzt auch den Wert "top" bei urlT_target/urlB_target, gegen eine Whitelist validiert.
@@ -624,6 +627,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_liga_settings.php
 
+- Changelog: 1.26.0 - Anzeigen/Darstellung: Checkbox "Teamvergleich" (Liga-Option ShowH2H), nur bei aktivem Addon teamvergleich sichtbar.
 - Changelog: 1.25.0 - Neue Checkbox "Ergebnisse und Tabelle auf einer Seite" im Reiter Tabelle.
 - Changelog: 1.24.1 - Team-Suche (Datenbank): Freilos-Teams werden in der Trefferliste mit "Freilos" markiert.
 - Changelog: 1.24.0 - Beitrag: Nutzeranfrage - dritte Option "Im obersten Fenster öffnen (aus iframes ausbrechen)" (target="_top") neben den beiden bestehenden bei der Linkziel-Auswahl für Mannschafts-Homepages/Spielberichte.
@@ -845,6 +849,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## frontend/data_liga.php
 
+- Changelog: 3.12.3 - renderH2hIcon()/renderH2hModalAssets() reichen die Liga-ID an die Hooks durch, damit das teamvergleich-Addon die Liga-Option ShowH2H auswerten kann.
 - Changelog: 3.12.2 - Wrapper renderStandingsView() um den Parameter $linkView erweitert.
 - Changelog: 3.12.1 - Neue globale Wrapper-Funktion partieHasEmptySide(), siehe TeamFormattingTrait.php 1.10.1.
 - Changelog: 3.12.0 - Wrapper-Funktionen renderTeamLogoImg()/renderTeamLogoImgWrapped() um den neuen $title-Parameter erweitert.
@@ -1034,6 +1039,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/de.php
 
+- Changelog: 1.58.20 - Neuer Text ls_label_show_h2h.
 - Changelog: 1.58.19 - Neuer Text sp_series_decided.
 - Changelog: 1.58.18 - Neue Texte wiz_label_playoffmode und wiz_hint_playoffmode.
 - Changelog: 1.58.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
@@ -1174,6 +1180,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/en.php
 
+- Changelog: 1.57.20 - New text ls_label_show_h2h.
 - Changelog: 1.57.19 - New text sp_series_decided.
 - Changelog: 1.57.18 - New texts wiz_label_playoffmode and wiz_hint_playoffmode.
 - Changelog: 1.57.17 - Neue Schlüssel sp_time_24h_hint und sp_date_required_hint (Hinweise zur Uhrzeiteingabe).
@@ -1509,6 +1516,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## liga.php
 
+- Changelog: 3.30.3 - Aktuelle Liga-ID wird für das Teamvergleich-Icon bereitgestellt (Liga-Option ShowH2H).
 - Changelog: 3.30.2 - Ergebnisansicht (KO): Ist eine Best-of-Serie entschieden, werden die restlichen nicht gespielten Spiele dieser Paarung nicht mehr angezeigt.
 - Changelog: 3.30.1 - KO-Turniere: In der Ergebnisse-Ansicht stehen Hin- und Rückspiel einer Paarung direkt untereinander (Paarungen nach Nummer, Spiele nach Spielnummer) statt nach Datum sortiert.
 - Changelog: 3.30.0 - Neue Liga-Option "Ergebnisse und Tabelle auf einer Seite" (Option ErgebnisTabelle): Die Ergebnisse-Ansicht zeigt unter den Ergebnissen des gewählten Spieltags die Tabelle für diesen Spieltag, mit Auswahl Gesamt/Heim/Auswärts/Hinrunde/Rückrunde darüber (soweit in den Liga-Einstellungen aktiviert). Der eigene Tabellen-Reiter entfällt dann; nicht bei KO-Turnieren.
@@ -1644,6 +1652,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/RenderViewsTrait.php
 
+- Changelog: 1.40.4 - Teamvergleich-Icon in der Mannschaftsansicht übergibt die Liga-ID der jeweiligen Partie.
 - Changelog: 1.40.3 - Spielplanansicht (Turnierbaum): Freilos-Paarungen zeigen ein Freilos-Badge statt "- : -".
 - Changelog: 1.40.2 - Spielplanansicht (Turnierbaum): Best-of-Paarungen zeigen den laufenden Serienstand nach Siegen, auch wenn noch nicht alle Spiele gespielt sind. Das Ergebnis wird je Team zugeordnet, daher stimmt die Anzeige trotz wechselndem Heimrecht.
 - Changelog: 1.40.1 - Bezeichnungen der Tabellendarstellung (kurz/mittel/vollständig) kommen aus der Sprachdatei.
