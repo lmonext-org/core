@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: bootstrap.php
- * Fileversion: 1.32.7
+ * Fileversion: 1.32.8
  *
  * PHP version 8.2
  *
@@ -1505,9 +1505,11 @@ function koModusLabel(int $val) : string
  *      nach Nummer)
  *   3. sonst (alles gespielt, oder noch keine Partien angelegt) der
  *      letzte Spieltag
+ * $useLastViewed = false überspringt Regel 1 (z.B. .l98-Export: der zuletzt
+ * angesehene Spieltag ist kein "aktueller Spieltag").
  * Gibt null zurück, wenn die Liga noch gar keine Spieltage hat.
  */
-function resolveLigaEntrySpieltagNr(PDO $db, int $lid) : ?int
+function resolveLigaEntrySpieltagNr(PDO $db, int $lid, bool $useLastViewed = true) : ?int
 {
     $s = $db->prepare(
         'SELECT s.nummer,
@@ -1533,7 +1535,7 @@ function resolveLigaEntrySpieltagNr(PDO $db, int $lid) : ?int
     );
     $sLast->execute([$lid]);
     $last = $sLast->fetchColumn();
-    if ($last !== false && in_array((int)$last, $nummern, true)) {
+    if ($useLastViewed && $last !== false && in_array((int)$last, $nummern, true)) {
         return (int)$last;
     }
 

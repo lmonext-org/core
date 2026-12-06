@@ -241,6 +241,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/bootstrap.php
 
+- Changelog: 1.32.8 - resolveLigaEntrySpieltagNr() hat den optionalen Parameter $useLastViewed (Standard true); mit false wird der zuletzt angesehene Spieltag übersprungen (genutzt vom .l98-Export).
 - Changelog: 1.32.7 - Neue Funktion parseAnstossInput(): wandelt die Anstoßzeit-Eingabe (Datum mit oder ohne Uhrzeit) in "YYYY-MM-DD HH:MM:SS"; nur Datum ergibt 00:00:00, ungültige Eingaben ergeben null.
 - Changelog: 1.32.6 - Fehlerseite und CSRF-Meldung (403) kommen aus der Sprachdatei (lang/admin/de.php, en.php) statt fest im Code.
 - Changelog: 1.32.5 - PHP 8.5-Kompatibilität: curl_close() entfernt; veralteter Aufruf libxml_disable_entity_loader() in sanitizeSvgContent() entfernt (seit PHP 8.0 deprecated und wirkungslos, LIBXML_NONET bleibt).
@@ -358,6 +359,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_export.php
 
+- Changelog: 1.3.3 - .l98-Export: Die Option Actual (aktueller Spieltag) wird wie beim Öffnen einer Liga im Admin berechnet (erster Spieltag mit fehlenden Ergebnissen, sonst letzter Spieltag) statt des nie gepflegten Standardwerts 1. Ein alter LMO öffnet die Liga damit auf dem aktuellen Spieltag.
 - Changelog: 1.3.1 - Die Liga-Option ShowH2H (Teamvergleich) wird in die .l98-Datei exportiert.
 - Changelog: 1.3.0 - KO-Export: GA/GB werden wie im alten LMO als Tore von Team A/Team B geschrieben (in Spielen, in denen Team B Heimrecht hat, getauscht), passend zum korrigierten Import.
 - Changelog: 1.2.5 - Option ErgebnisTabelle in die Liste der exportierten Optionen aufgenommen.

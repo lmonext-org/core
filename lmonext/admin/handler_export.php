@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_export.php
- * Fileversion: 1.3.1
+ * Fileversion: 1.3.3
  *
  * PHP version 8.2
  *
@@ -74,6 +74,13 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
         'Tabelle','Ligastats','kurve1','kurve2','KlFin','playdown','playoffmode','ShowH2H'];
     // Rounds/Matches aus echten Daten
     $opts['Rounds']  = (string)$nRounds;
+    // Aktueller Spieltag (LMO-Option "Actual"): wie beim Öffnen einer Liga im Admin
+    // der erste Spieltag mit fehlenden Ergebnissen, sonst der letzte Spieltag (ohne
+    // "zuletzt angesehen"). Die gespeicherte Option 'Actual' wird nirgends gepflegt
+    // (Standardwert 1) und darf daher nicht exportiert werden - sonst zeigt ein
+    // alter LMO immer den 1. Spieltag.
+    $actualNr = resolveLigaEntrySpieltagNr($db, $lid, false);
+    $opts['Actual'] = (string)($actualNr ?? 1);
     $opts['Matches'] = (string)$nMatches;
     foreach ($stdKeys as $k) {
         if (isset($opts[$k]) && $k !== 'Name' && $k !== 'Type' && $k !== 'Teams') {
