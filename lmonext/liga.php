@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: liga.php
- * Fileversion: 3.30.3
+ * Fileversion: 3.30.4
  *
  * PHP version 8.2
  *
@@ -170,6 +170,9 @@ switch ($currentView) {
         $month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('n');
         if ($month < 1 || $month > 12) {
             $month = (int)date('n');
+        }
+        if ($year < 1000 || $year > 9999) {
+            $year = (int)date('Y');
         }
         $viewInhalt = renderKalenderView($allSpieltage, $ligaId, $isKO, $maxNr, $year, $month);
         break;

@@ -358,6 +358,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Datenbank-Backup/Wiederherstellung für die neue Wartung-Seite (admin/view_wartung.php). Komplett ohne externe Bibliothek/Composer-Paket – SQL-Dump wird selbst geschrieben (analog zum abhängigkeitsfreien PDF-Export in frontend/pdf_export.php), Kompression über die PHP-Kernfunktionen gzencode()/bzcompress() (bzip2 nur wenn die Extension verfügbar ist, sonst wird die Option ausgeblendet). Backups landen in /store (Projekt-Root, per .htaccess abgesichert) und werden nach Anzahl begrenzt (älteste werden automatisch gelöscht, Einstellung "Maximale Anzahl an Backups").
 
 ## admin/handler_export.php
+- Changelog: 1.3.4 - Bugfix: Teamvergleich und Spielerstatistik werden im .l98-Export mit den Schlüsseln des alten LMO ausgegeben ("stats" = Team Vergleich, "mittore" = Spielerstatistik; vorher war "stats" die Spielerstatistik und der Teamvergleich fehlte). Teamvergleich gilt ohne gespeicherten Wert als aktiviert. Zusätzlich wird "icsT" ausgegeben, "ShowH2H" entfällt im Export.
 
 - Changelog: 1.3.3 - .l98-Export: Die Option Actual (aktueller Spieltag) wird wie beim Öffnen einer Liga im Admin berechnet (erster Spieltag mit fehlenden Ergebnissen, sonst letzter Spieltag) statt des nie gepflegten Standardwerts 1. Ein alter LMO öffnet die Liga damit auf dem aktuellen Spieltag.
 - Changelog: 1.3.1 - Die Liga-Option ShowH2H (Teamvergleich) wird in die .l98-Datei exportiert.
@@ -388,6 +389,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Neue Datei: Oberfläche für den Import in eine vorhandene Liga (Upload-Formular, Team-Zuordnung mit Vorschau, Ergebnisbericht).
 
 ## admin/handler_import_export.php
+- Changelog: 1.15.2 - Import: Dateien ohne "ShowH2H" (alter LMO bzw. neuer LMOnext-Export) werden nach der Belegung des alten LMO gelesen ("stats" -> Teamvergleich/ShowH2H, "mittore" -> Spielerstatistik/stats). Option playoffmode wird übernommen.
 
 - Changelog: 1.15.1 - Die Liga-Option ShowH2H (Teamvergleich) wird beim .l98-Import übernommen.
 - Changelog: 1.15.0 - Bugfix (gemeldet: Europapokal-Import, Rückspiele mit vertauschten Toren, z.B. 0:9 statt 9:0 für den Auswärtssieger): GA/GB in KO-.l98-Dateien sind die Tore von Team A/Team B (nicht von Heim/Gast, wie im alten LMO). Wenn Team B Heimrecht hat (z.B. Rückspiel), werden Heim- und Gasttore (und Satzergebnisse) beim Import getauscht. Bereits importierte Turniere lassen sich über "In vorhandene Liga übernehmen" (mit "überschreiben") korrigieren. Hinweis: mit älteren LMOnext-Versionen exportierte KO-Dateien enthielten GA/GB als Heim/Gast - dort werden Rückspiele nach dieser Änderung vertauscht gelesen.
@@ -1517,6 +1519,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Sprachumschaltung, Übersetzungs-Engine
 
 ## liga.php
+- Changelog: 3.30.4 - Bugfix: Kalender-Ansicht mit unsinnigem Jahr in der URL (z.B. year=658301968) führte zu einem Fehler ("Call to a member function format() on false"). Das Jahr wird jetzt auf 1000-9999 (vierstellig, wie vom Datumsformat "Y" verarbeitbar) begrenzt, sonst gilt das aktuelle Jahr; ältere Ligen (z.B. vor 1970) bleiben dadurch im Kalender abrufbar.
 
 - Changelog: 3.30.3 - Aktuelle Liga-ID wird für das Teamvergleich-Icon bereitgestellt (Liga-Option ShowH2H).
 - Changelog: 3.30.2 - Ergebnisansicht (KO): Ist eine Best-of-Serie entschieden, werden die restlichen nicht gespielten Spiele dieser Paarung nicht mehr angezeigt.
@@ -1653,6 +1656,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Teil der Umstrukturierung von frontend/data_liga.php in fokussierte Traits (siehe frontend/data_liga.php 3.0.0 für den vollen Kontext der Umstellung). Fassade: fasst alle Liga-Traits zu einer stabilen statischen API zusammen.
 
 ## src/Liga/RenderViewsTrait.php
+- Changelog: 1.40.5 - Bugfix: renderKalenderView() brach ab, wenn DateTime::createFromFormat() für ein ungültiges Jahr/Monat false lieferte. Jetzt Rückfall auf den aktuellen Monat.
 
 - Changelog: 1.40.4 - Teamvergleich-Icon in der Mannschaftsansicht übergibt die Liga-ID der jeweiligen Partie.
 - Changelog: 1.40.3 - Spielplanansicht (Turnierbaum): Freilos-Paarungen zeigen ein Freilos-Badge statt "- : -".

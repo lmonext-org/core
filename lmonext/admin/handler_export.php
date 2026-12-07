@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_export.php
- * Fileversion: 1.3.3
+ * Fileversion: 1.3.4
  *
  * PHP version 8.2
  *
@@ -69,9 +69,9 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
     $stdKeys = ['goalfaktor','pointsfaktor','enableGameSort','Rounds','Matches','Actual',
         'Kegel','HandS','PointsForWin','PointsForDraw','PointsForLost','Spez','HideDraw',
         'OnRun','MinusPoints','Direct','Champ','CL','CK','UC','AR','AB','namePkt','nameTor',
-        'tableHinRueck','tableHeimAusw','ErgebnisTabelle','DatC','DatS','DatM','DatF','urlT','urlB','stats',
+        'tableHinRueck','tableHeimAusw','ErgebnisTabelle','DatC','DatS','DatM','DatF','urlT','urlB','icsT','stats',
         'Plan','Ergebnis','mittore','favTeam','selTeam','ticker','icon','Graph','Kreuz',
-        'Tabelle','Ligastats','kurve1','kurve2','KlFin','playdown','playoffmode','ShowH2H'];
+        'Tabelle','Ligastats','kurve1','kurve2','KlFin','playdown','playoffmode'];
     // Rounds/Matches aus echten Daten
     $opts['Rounds']  = (string)$nRounds;
     // Aktueller Spieltag (LMO-Option "Actual"): wie beim Öffnen einer Liga im Admin
@@ -82,6 +82,13 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
     $actualNr = resolveLigaEntrySpieltagNr($db, $lid, false);
     $opts['Actual'] = (string)($actualNr ?? 1);
     $opts['Matches'] = (string)$nMatches;
+    // Schlüssel des alten LMO: "stats" = Team Vergleich, "mittore" = Spielerstatistik
+    // (bei uns: ShowH2H bzw. "stats"). Ohne gespeicherten Wert gilt Teamvergleich = an.
+    $legacyTeamvergleich  = (string)($opts['ShowH2H'] ?? '1') === '1' ? '1' : '0';
+    $legacySpielerstat    = (string)($opts['stats'] ?? '0') === '1' ? '1' : '0';
+    $opts['stats']   = $legacyTeamvergleich;
+    $opts['mittore'] = $legacySpielerstat;
+    $opts['icsT']    = $opts['icsT'] ?? '0';
     foreach ($stdKeys as $k) {
         if (isset($opts[$k]) && $k !== 'Name' && $k !== 'Type' && $k !== 'Teams') {
             $lines[] = $k.'='.$opts[$k];

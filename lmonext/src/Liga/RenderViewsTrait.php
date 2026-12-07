@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.40.4
+ * Fileversion: 1.40.5
  *
  * PHP version 8.2
  *
@@ -376,6 +376,12 @@ trait RenderViewsTrait
         }
     
         $firstOfMonth = \DateTime::createFromFormat('Y-n-j', $year . '-' . $month . '-1');
+        if ($firstOfMonth === false) {
+            // Ungültiges Jahr/Monat (z.B. manipulierte URL): auf aktuellen Monat zurückfallen
+            $year  = (int)date('Y');
+            $month = (int)date('n');
+            $firstOfMonth = new \DateTime('first day of this month');
+        }
         $daysInMonth  = (int)$firstOfMonth->format('t');
         $startWeekday = (int)$firstOfMonth->format('N'); // 1 (Montag) .. 7 (Sonntag)
         $today        = new \DateTime('today');

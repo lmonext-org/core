@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_import_export.php
- * Fileversion: 1.15.1
+ * Fileversion: 1.15.2
  *
  * PHP version 8.2
  *
@@ -583,9 +583,16 @@ function parseL98(string $content): array {
         'tableHinRueck','tableHeimAusw','ErgebnisTabelle','DatC','DatS','DatM','DatF','urlT','urlB',
         'stats','Plan','Ergebnis','mittore','favTeam','selTeam','ticker','icon',
         'Graph','Kreuz','Tabelle','Ligastats','kurve1','kurve2','Actual','Title',
-        'Rounds','Matches','KlFin','playdown','ShowH2H'];
+        'Rounds','Matches','KlFin','playdown','ShowH2H','playoffmode'];
     $ligaOptions = [];
     foreach ($optionKeys as $key) { if (isset($options[$key])) { $ligaOptions[$key] = $options[$key]; } }
+    // Alter LMO: "stats" = Team Vergleich, "mittore" = Spielerstatistik. Dateien ohne
+    // ShowH2H (Export des alten LMO bzw. LMOnext ab diesem Stand) werden so abgebildet.
+    if (!isset($options['ShowH2H'])) {
+        if (isset($options['stats']))   { $ligaOptions['ShowH2H'] = $options['stats'] === '1' ? '1' : '0'; }
+        if (isset($options['mittore'])) { $ligaOptions['stats']   = $options['mittore'] === '1' ? '1' : '0'; }
+        else { unset($ligaOptions['stats']); }
+    }
     // Rounds aus tatsächlichen Daten
     if (!isset($ligaOptions['Rounds'])) { $ligaOptions['Rounds'] = (string)count($spieltage); }
 
