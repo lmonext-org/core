@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/de.php
- * Fileversion: 1.58.20
+ * Fileversion: 1.59.0
  *
  * PHP version 8.2
  *
@@ -1028,4 +1028,23 @@ return [
     'sport_err_ih_sum_home' => 'Summe der Drittel-Tore Heim ({sum}) stimmt nicht mit Endstand ({total})',
     'sport_err_ih_sum_guest' => 'Summe der Drittel-Tore Gast ({sum}) stimmt nicht mit Endstand ({total})',
 
+
+    // ── Handsortierung der Tabelle (view_handsort.php) ────────────────────────
+    'hs_title'           => 'Tabelle sortieren',
+    'hs_heading'         => '{name} – Tabelle von Hand sortieren',
+    'hs_btn_open'        => '↕ Tabelle sortieren',
+    'hs_matchday'        => 'Spieltag',
+    'hs_info'            => 'Trage für jedes Team den gewünschten Platz ein (z. B. bei Gleichstand). Die Handsortierung gilt nur für den gewählten Spieltag; spätere Spieltage werden wieder rein nach Punkten, Tordifferenz und Toren sortiert. Ändern sich Ergebnisse, wird die Handsortierung dieses und aller späteren Spieltage zurückgesetzt – sortiere daher als letzten Schritt eines Spieltags.',
+    'hs_col_calc'        => 'Berechnet',
+    'hs_col_team'        => 'Team',
+    'hs_col_pts'         => 'Pkt',
+    'hs_col_place'       => 'Gewünschter Platz',
+    'hs_state_manual'    => 'Für diesen Spieltag ist eine Handsortierung gespeichert.',
+    'hs_state_calc'      => 'Für diesen Spieltag gilt die berechnete Reihenfolge.',
+    'hs_btn_save'        => 'Sortierung speichern',
+    'hs_btn_reset'       => 'Zurücksetzen (berechnete Reihenfolge)',
+    'hs_not_enabled'     => 'Die Handsortierung ist für diese Liga nicht aktiviert. Du kannst sie in den Liga-Einstellungen (Spielsystem) einschalten.',
+    'hs_flash_saved'     => 'Handsortierung für Spieltag {n} gespeichert.',
+    'hs_flash_reset'     => 'Handsortierung für Spieltag {n} entfernt – es gilt die berechnete Reihenfolge.',
+    'hs_flash_invalid'   => 'Ungültige Eingabe: Jeder Platz von 1 bis {n} muss genau einmal vergeben werden.',
 ];

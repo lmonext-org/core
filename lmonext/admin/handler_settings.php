@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_settings.php
- * Fileversion: 1.20.2
+ * Fileversion: 1.20.3
  *
  * PHP version 8.2
  *
@@ -144,7 +144,6 @@ if ($action === 'save_liga_settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $save('HideDraw',     isset($_POST['HideDraw'])     ? '1' : '0');
                 $save('Direct',       isset($_POST['Direct'])       ? '1' : '0');
                 $save('Spez',         isset($_POST['Spez'])         ? '1' : '0');
-                $save('enableGameSort',isset($_POST['enableGameSort'])? '1' : '0');
                 $save('PointsForWin',  trim($_POST['PointsForWin']  ?? '3'));
                 $save('PointsForDraw', trim($_POST['PointsForDraw'] ?? '1'));
                 $save('PointsForLost', trim($_POST['PointsForLost'] ?? '0'));

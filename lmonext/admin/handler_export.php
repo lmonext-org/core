@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_export.php
- * Fileversion: 1.3.4
+ * Fileversion: 1.4.0
  *
  * PHP version 8.2
  *
@@ -132,6 +132,12 @@ if ($action === 'export' && isset($_GET['liga_id'])) {
         $rNr        = (int)$st['nummer'];
         $roundModus = (int)($st['modus'] ?? ($isKOExport ? KO_MODUS_DEFAULT : 0));
         $lines[]    = '[Round'.$rNr.']';
+        // Handsortierung (nur Ligen mit HandS=1): wie im alten LMO als erste Zeile
+        // der Runde, "0" = keine Handsortierung für diesen Spieltag.
+        if (!$isKOExport && ($opts['HandS'] ?? '0') === '1') {
+            $hsExport = (string)($opts['HS_'.$rNr] ?? '0');
+            $lines[]  = 'HS='.(ctype_digit($hsExport) ? $hsExport : '0');
+        }
         if ($st['start']) {
             $d = new DateTime($st['start']);
             $lines[] = 'D1='.$d->format('d.m.Y');

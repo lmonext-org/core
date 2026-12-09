@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_liga_nav.php
- * Fileversion: 1.0.0
+ * Fileversion: 1.1.0
  *
  * PHP version 8.2
  *
@@ -42,7 +42,20 @@ $ltype = $navLtype;
           <a href="?action=liga_settings&id=<?= $lid ?>&tab=teams" class="btn btn-muted"><?= h(t('ld_btn_teams')) ?></a>
 <?php if ($ltype !== 1) { ?>
           <a href="?action=tabelle&liga_id=<?= $lid ?>" class="btn btn-primary"><?= h(t('sp_btn_table')) ?></a>
-<?php } ?>
+<?php
+    // Handsortierung der Tabelle: Button nur bei aktivierter Option (HandS)
+    $navHandS = false;
+    try {
+        $sHs = getDB()->prepare('SELECT option_value FROM ' . tbl('liga_options') . ' WHERE liga_id=? AND option_key="HandS"');
+        $sHs->execute([$lid]);
+        $navHandS = $sHs->fetchColumn() === '1';
+    } catch (Throwable) {
+        $navHandS = false;
+    }
+    if ($navHandS) { ?>
+          <a href="?action=handsort&liga_id=<?php echo $lid; ?>" class="btn btn-muted"><?php echo h(t('hs_btn_open')); ?></a>
+<?php }
+} ?>
           <a href="?action=liga_detail&id=<?= $lid ?>" class="btn btn-muted"><?= h(t('ld_btn_enter_results')) ?></a>
           <a href="?action=export&liga_id=<?= $lid ?>" class="btn btn-muted"><?= h(t('ld_btn_export')) ?></a>
 <?php if (function_exists('addonManager') && addonManager()->isEnabled('player')) { ?>

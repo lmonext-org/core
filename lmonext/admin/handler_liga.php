@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_liga.php
- * Fileversion: 1.15.1
+ * Fileversion: 1.16.0
  *
  * PHP version 8.2
  *
@@ -197,6 +197,46 @@ if ($action === 'fix_ko_rounds' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('?action=liga_detail&id='.$lid);
 }
 
+// ── Handsortierung der Tabelle speichern ─────────────────────────────────────
+// Jedes Team bekommt den gewünschten Platz (place_<team_id>). Gespeichert wird
+// wie im alten LMO die Folge der Zielplätze in Reihenfolge der BERECHNETEN
+// Tabelle (liga_options "HS_<Spieltag>"). Entspricht die Eingabe der
+// berechneten Reihenfolge (oder "Zurücksetzen"), wird der Eintrag entfernt.
+if ($action === 'save_handsort' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireLogin();
+    $lid  = (int)($_POST['liga_id']     ?? 0);
+    $stNr = (int)($_POST['spieltag_nr'] ?? 0);
+    try {
+        $db = getDB();
+        $ctx = adminHandSortContext($db, $lid, $stNr);
+        $n   = count($ctx['rows']);
+        if (isset($_POST['hs_reset'])) {
+            adminHandSortSet($db, $lid, $ctx['nr'], null);
+            flash(t('hs_flash_reset', ['n' => $ctx['nr']]));
+        } else {
+            $places = [];
+            foreach ($ctx['rows'] as $r) {
+                $places[] = (int)($_POST['place_' . (int)$r['id']] ?? 0);
+            }
+            $check = $places;
+            sort($check);
+            if ($n < 1 || $n > 99 || $check !== range(1, $n)) {
+                flash(t('hs_flash_invalid', ['n' => $n]), 'error');
+            } else {
+                $hs = '';
+                foreach ($places as $pl) {
+                    $hs .= sprintf('%02d', $pl);
+                }
+                $isIdentity = ($places === range(1, $n));
+                adminHandSortSet($db, $lid, $ctx['nr'], $isIdentity ? null : $hs);
+                flash(t($isIdentity ? 'hs_flash_reset' : 'hs_flash_saved', ['n' => $ctx['nr']]));
+            }
+        }
+        $stNr = $ctx['nr'];
+    } catch (Throwable $e) { flash(t('flash_error_prefix', ['msg' => $e->getMessage()]), 'error'); }
+    redirect('?action=handsort&liga_id='.$lid.'&nr='.$stNr);
+}
+
 // ── Spieltag-Startdatum bearbeiten ───────────────────────────────────────────
 if ($action === 'save_spieltag_datum' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     requireLogin();
@@ -237,6 +277,8 @@ if ($action === 'save_partie_teams' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmtP = $db->prepare(
             'UPDATE '.tbl('liga_partien').' SET heim_id=?, gast_id=?, h_tore=?, g_tore=?, zeit=?, extra_data=?, status=?, bericht_url=?, notiz=?, gt_entscheidung=?, gt_grund=? WHERE id=?'
         );
+        // Handsortierung: Stand vor dem Speichern merken (Vergleich unten).
+        $snapBefore = adminSpieltagResultSnapshot($db, $lid, $stNr);
         foreach ($_POST as $key => $val) {
             if (preg_match('/^heim_(\d+)$/', $key, $m)) {
                 $pid  = (int)$m[1];
@@ -310,6 +352,12 @@ if ($action === 'save_partie_teams' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $stmtP->execute([$hid, $gid, $hTore, $gTore, $zeitDb, $extraData, $status, $berichtDb, $notizDb, $gt, $gtGrundDb, $pid]);
             }
+        }
+        // Handsortierung: haben sich Paarungen/Ergebnisse geändert, passt die
+        // berechnete Reihenfolge nicht mehr zur Handsortierung dieses und aller
+        // späteren Spieltage - sie werden zurückgesetzt (wie im alten LMO).
+        if ($snapBefore !== adminSpieltagResultSnapshot($db, $lid, $stNr)) {
+            adminHandSortResetFrom($db, $lid, $stNr);
         }
         flash(t('hl_flash_spieltag_saved', ['n' => $stNr]));
     } catch (Throwable $e) { flash(t('flash_error_prefix', ['msg' => $e->getMessage()]), 'error'); }

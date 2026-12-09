@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_import_export.php
- * Fileversion: 1.15.2
+ * Fileversion: 1.16.0
  *
  * PHP version 8.2
  *
@@ -593,6 +593,19 @@ function parseL98(string $content): array {
         if (isset($options['mittore'])) { $ligaOptions['stats']   = $options['mittore'] === '1' ? '1' : '0'; }
         else { unset($ligaOptions['stats']); }
     }
+    // Handsortierung (HandS=1): [RoundN] HS = Zielplätze der berechneten Tabelle
+    // nach Spieltag N als zweistellige Zahlen direkt hintereinander, "0" = keine.
+    // Gespeichert als liga_options "HS_<N>" (siehe StandingsTrait::applyHandSort()).
+    if ($ligaType !== 1 && ($options['HandS'] ?? '0') === '1') {
+        foreach (array_keys($sections) as $secName) {
+            if (preg_match('/^Round(\d+)$/', (string)$secName, $mHs)) {
+                $hsVal = (string)($sections[$secName]['HS'] ?? '0');
+                if ($hsVal !== '0' && ctype_digit($hsVal) && strlen($hsVal) % 2 === 0) {
+                    $ligaOptions['HS_' . (int)$mHs[1]] = $hsVal;
+                }
+            }
+        }
+    }
     // Rounds aus tatsächlichen Daten
     if (!isset($ligaOptions['Rounds'])) { $ligaOptions['Rounds'] = (string)count($spieltage); }
 
@@ -672,6 +685,9 @@ function importL98IntoDB(array $data, array $teamNameOverrides = [], ?string $sp
         }
         $db->prepare('UPDATE '.tbl('liga').' SET sport_type=? WHERE id=?')->execute([$sportType, $ligaId]);
         $stmtOpt = $db->prepare('INSERT INTO '.tbl('liga_options').' (liga_id,option_key,option_value) VALUES (?,?,?) ON DUPLICATE KEY UPDATE option_value=VALUES(option_value)');
+        // Handsortierungen einer ggf. bereits vorhandenen gleichnamigen Liga
+        // entfernen - es gelten nur die HS-Werte aus der importierten Datei.
+        $db->prepare('DELETE FROM '.tbl('liga_options').' WHERE liga_id=? AND option_key LIKE ?')->execute([$ligaId, 'HS\\_%']);
         foreach ($data['options'] as $k => $v) { $stmtOpt->execute([$ligaId, $k, $v]); }
         $stmtOpt->execute([$ligaId, 'Type', (string)$data['type']]);
         $stmtOpt->execute([$ligaId, 'Rounds', (string)$data['rounds']]);

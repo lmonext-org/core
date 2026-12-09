@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.40.5
+ * Fileversion: 1.42.0
  *
  * PHP version 8.2
  *
@@ -307,6 +307,14 @@ trait RenderViewsTrait
             'karte'         => tf('liga_tab_karte'),
             'info'          => tf('liga_tab_info'),
         ];
+        // Addons dürfen Reiter-Bezeichnungen anpassen (z.B. "Linkbezeichnung" der
+        // Spielerstatistik): Hook "liga.tab_labels" mit ['labels' => [...], 'liga_id' => n].
+        if (function_exists('doHook')) {
+            $hooked = doHook('liga.tab_labels', ['labels' => $labels, 'liga_id' => $ligaId]);
+            if (isset($hooked['labels']) && is_array($hooked['labels'])) {
+                $labels = $hooked['labels'];
+            }
+        }
         $nrAwareTabs = ['ergebnisse', 'tabelle'];
         $tabsHtml = '';
         foreach ($labels as $key => $label) {
@@ -631,7 +639,7 @@ trait RenderViewsTrait
             default => 'overall',
         };
 
-        $rows      = self::computeStandings($teams, $partienForMode, $opts, $ligaId, $csMode, $nr);
+        $rows      = self::computeStandings($teams, $partienForMode, $opts, $ligaId, $csMode, $nr, $tableMode === 'gesamt' ? $nr : null);
 
         // Dynamische Tabellenspalten (Beitrag: Torsten Hofmann, Vorbild
         // volleyball-bundesliga.de) - Sportarten mit eigenen Darstellungs-
@@ -661,7 +669,7 @@ trait RenderViewsTrait
 
         $formByTeam  = self::computeLast5Form($partienForMode, $csMode, $teamsById, $dateFormat, $showLogos);
         $nextDotByTeam = self::computeNextMatchDot($allPartienUnfiltered, $teamsById, $dateFormat, $showLogos, $csMode);
-        $trendByTeam = self::computePositionTrend($teams, $partienForMode, $opts, $ligaId, $csMode);
+        $trendByTeam = self::computePositionTrend($teams, $partienForMode, $opts, $ligaId, $csMode, $tableMode === 'gesamt');
 
         $rowsHtml = '';
         foreach ($rows as $i => $r) {
@@ -1160,7 +1168,7 @@ trait RenderViewsTrait
             if (!$hasPlayed) {
                 continue;
             }
-            $standing    = self::computeStandings($teams, $cumulative, $opts, $ligaId);
+            $standing    = self::computeStandings($teams, $cumulative, $opts, $ligaId, 'overall', null, $nr);
             $matchdays[] = $nr;
             foreach ($standing as $i => $row) {
                 $positionsByTeam[$row['id']]['name'] = $row['name'];

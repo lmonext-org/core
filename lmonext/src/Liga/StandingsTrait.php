@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/StandingsTrait.php
- * Fileversion: 1.14.0
+ * Fileversion: 1.15.0
  *
  * PHP version 8.2
  *
@@ -184,7 +184,7 @@ trait StandingsTrait
      * Heimmannschaft war) oder 'away' (nur Auswärtsspiele) - für die
      * Heim-/Auswärts-Tabelle (Beitrag: Torsten Hofmann).
      */
-    public static function computeStandings(array $teamsList, array $partien, array $ligaOptions, ?int $ligaId = null, string $mode = 'overall', ?int $currentSpieltag = null) : array
+    public static function computeStandings(array $teamsList, array $partien, array $ligaOptions, ?int $ligaId = null, string $mode = 'overall', ?int $currentSpieltag = null, ?int $handSortSpieltag = null) : array
     {
         $ptW = (int)($ligaOptions['PointsForWin']  ?? 3);
         $ptD = (int)($ligaOptions['PointsForDraw'] ?? 1);
@@ -534,8 +534,66 @@ trait StandingsTrait
             }
             return $b['tore_h'] <=> $a['tore_h'];
         });
-    
+
+        // Handsortierung (liga_options "HandS" + "HS_<Spieltag>", analog zum
+        // alten LMO): gilt nur für die Gesamttabelle und nur für den
+        // Spieltag, für den sie eingetragen wurde ($handSortSpieltag, null =
+        // keine Handsortierung, z.B. Ewige Tabelle oder Heim-/Gasttabelle).
+        if ($handSortSpieltag !== null && $mode === 'overall') {
+            $standings = self::applyHandSort($standings, $ligaOptions, $handSortSpieltag);
+        }
+
         return $standings;
+    }
+
+    /**
+     * Liest die Handsortierung eines Spieltags als Liste der Zielplätze:
+     * Eintrag i (0-basiert) ist der Platz, auf den das Team der berechneten
+     * Position i + 1 gesetzt wird. Format wie im alten LMO (.l98, Schlüssel
+     * HS in [RoundN]): zweistellige Plätze direkt hintereinander, "0" = keine
+     * Handsortierung. Liefert null bei "keine"/ungültig (falsche Länge,
+     * doppelte oder fehlende Plätze), dann gilt die berechnete Reihenfolge.
+     *
+     * @return int[]|null
+     */
+    public static function parseHandSort(string $hs, int $teamCount) : ?array
+    {
+        $hs = trim($hs);
+        if ($hs === '' || $hs === '0' || !ctype_digit($hs) || strlen($hs) !== $teamCount * 2) {
+            return null;
+        }
+        $places = [];
+        for ($i = 0; $i < $teamCount; $i++) {
+            $places[] = (int)substr($hs, $i * 2, 2);
+        }
+        $check = $places;
+        sort($check);
+        if ($check !== range(1, $teamCount)) {
+            return null;
+        }
+        return $places;
+    }
+
+    /**
+     * Wendet die Handsortierung des Spieltags $spieltag auf eine bereits
+     * berechnete Tabelle an. Ohne aktivierte Option HandS oder ohne
+     * (gültigen) Eintrag bleibt die Tabelle unverändert.
+     */
+    public static function applyHandSort(array $standings, array $ligaOptions, int $spieltag) : array
+    {
+        if (($ligaOptions['HandS'] ?? '0') !== '1' || $spieltag < 1) {
+            return $standings;
+        }
+        $places = self::parseHandSort((string)($ligaOptions['HS_' . $spieltag] ?? '0'), count($standings));
+        if ($places === null) {
+            return $standings;
+        }
+        $sorted = [];
+        foreach (array_values($standings) as $i => $row) {
+            $sorted[$places[$i] - 1] = $row;
+        }
+        ksort($sorted);
+        return array_values($sorted);
     }
 
     /**
@@ -755,7 +813,7 @@ trait StandingsTrait
      * bezieht sich dann korrekt auf den vorletzten innerhalb dieser Auswahl,
      * nicht immer auf den allerletzten der ganzen Saison.
      */
-    public static function computePositionTrend(array $teams, array $partien, array $opts, ?int $ligaId = null, string $mode = 'overall') : array
+    public static function computePositionTrend(array $teams, array $partien, array $opts, ?int $ligaId = null, string $mode = 'overall', bool $handSort = false) : array
     {
         $byNr = [];
         foreach ($partien as $p) {
@@ -787,7 +845,7 @@ trait StandingsTrait
             }
         }
 
-        $currentStandings = self::computeStandings($teams, $played, $opts, $ligaId, $mode, $latestNr);
+        $currentStandings = self::computeStandings($teams, $played, $opts, $ligaId, $mode, $latestNr, $handSort ? $latestNr : null);
 
         $trendByTeam = [];
         if (count($sortedNrs) < 2) {
@@ -798,7 +856,7 @@ trait StandingsTrait
         }
 
         $previousNr = $sortedNrs[count($sortedNrs) - 2];
-        $previousStandings = self::computeStandings($teams, $previousPartien, $opts, $ligaId, $mode, $previousNr);
+        $previousStandings = self::computeStandings($teams, $previousPartien, $opts, $ligaId, $mode, $previousNr, $handSort ? $previousNr : null);
 
         $prevPositions = [];
         foreach ($previousStandings as $i => $r) {

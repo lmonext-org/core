@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/en.php
- * Fileversion: 1.57.20
+ * Fileversion: 1.58.0
  *
  * PHP version 8.2
  *
@@ -1029,4 +1029,23 @@ return [
     'sport_err_ih_sum_home' => 'Sum of home period goals ({sum}) does not match final score ({total})',
     'sport_err_ih_sum_guest' => 'Sum of guest period goals ({sum}) does not match final score ({total})',
 
+
+    // ── Manual table sorting (view_handsort.php) ──────────────────────────────
+    'hs_title'           => 'Sort table',
+    'hs_heading'         => '{name} – Sort table manually',
+    'hs_btn_open'        => '↕ Sort table',
+    'hs_matchday'        => 'Matchday',
+    'hs_info'            => 'Enter the desired position for each team (e.g. for ties). Manual sorting applies to the selected matchday only; later matchdays are sorted by points, goal difference and goals again. If results change, the manual sorting of this and all later matchdays is reset – so sort as the last step of a matchday.',
+    'hs_col_calc'        => 'Calculated',
+    'hs_col_team'        => 'Team',
+    'hs_col_pts'         => 'Pts',
+    'hs_col_place'       => 'Desired position',
+    'hs_state_manual'    => 'A manual sorting is stored for this matchday.',
+    'hs_state_calc'      => 'The calculated order applies to this matchday.',
+    'hs_btn_save'        => 'Save sorting',
+    'hs_btn_reset'       => 'Reset (calculated order)',
+    'hs_not_enabled'     => 'Manual sorting is not enabled for this league. You can enable it in the league settings (game system).',
+    'hs_flash_saved'     => 'Manual sorting for matchday {n} saved.',
+    'hs_flash_reset'     => 'Manual sorting for matchday {n} removed – the calculated order applies.',
+    'hs_flash_invalid'   => 'Invalid input: every position from 1 to {n} must be used exactly once.',
 ];

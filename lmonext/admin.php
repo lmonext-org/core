@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: admin.php
- * Fileversion: 1.7.3
+ * Fileversion: 1.8.0
  *
  * PHP version 8.2
  *
@@ -97,6 +97,9 @@ if ($addonView !== null) {
 
 } elseif ($action === 'tabelle' && $tabelleData) {
     require ADMIN_INC . '/view_tabelle.php';
+
+} elseif ($action === 'handsort' && $handsortData) {
+    require ADMIN_INC . '/view_handsort.php';
 
 } elseif ($action === 'archiv') {
     require ADMIN_INC . '/view_archiv.php';

@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_liga_settings.php
- * Fileversion: 1.26.0
+ * Fileversion: 1.26.1
  *
  * PHP version 8.2
  *
@@ -640,7 +640,7 @@ if ($tab === 'grundwerte') { ?>
             <tr><td style="padding:7px 12px"><label><input type="checkbox" name="HideDraw" value="1"<?= $oc('HideDraw')?' checked':'' ?>> <?= h(t('ls_cb_hide_draw')) ?></label></td></tr>
             <tr><td style="padding:7px 12px"><label><input type="checkbox" name="Direct" value="1"<?= $oc('Direct')?' checked':'' ?>> <?= h(t('ls_cb_direct_compare')) ?></label></td></tr>
             <tr><td style="padding:7px 12px"><label><input type="checkbox" name="Spez" value="1"<?= $oc('Spez')?' checked':'' ?>> <?= h(t('ls_cb_spez')) ?></label></td></tr>
-            <tr><td style="padding:7px 12px"><label><input type="checkbox" name="enableGameSort" value="1"<?= $oc('enableGameSort')?' checked':'' ?>> <?= h(t('ls_cb_hand_sort')) ?></label></td></tr>
+            <tr><td style="padding:7px 12px"><label><input type="checkbox" name="HandS" value="1"<?php echo $oc('HandS')?' checked':''; ?>> <?= h(t('ls_cb_hand_sort')) ?></label></td></tr>
           </table>
 
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;max-width:500px">

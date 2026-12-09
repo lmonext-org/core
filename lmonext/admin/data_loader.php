@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: data_loader.php
- * Fileversion: 1.17.6
+ * Fileversion: 1.18.0
  *
  * PHP version 8.2
  *
@@ -22,7 +22,7 @@ $flash = getFlash();
 if ($action !== 'login' && $action !== 'reset_password') { requireLogin(); }
 
 $ligen = []; $users = []; $ligaDetail = null;
-$spieltagData = null; $tabelleData = null; $spielerstatData = null;
+$spieltagData = null; $tabelleData = null; $spielerstatData = null; $handsortData = null;
 
 if (isLoggedIn()) {
     ensureArchivColumns();
@@ -281,6 +281,17 @@ if (isLoggedIn()) {
                 }
             }
             // (liga_type, kl_fin, total_rounds bereits oben geladen)
+        }
+        // Handsortierung der Tabelle ("Tabelle sortieren", nur Ligen mit HandS=1)
+        if ($action === 'handsort' && isset($_GET['liga_id'])) {
+            $lid = (int)$_GET['liga_id'];
+            $sLiga = $db->prepare('SELECT * FROM '.tbl('liga').' WHERE id=?');
+            $sLiga->execute([$lid]);
+            $hsLiga = $sLiga->fetch();
+            if ($hsLiga) {
+                $handsortData = adminHandSortContext($db, $lid, (int)($_GET['nr'] ?? 0));
+                $handsortData['liga'] = $hsLiga;
+            }
         }
         // Tabelle berechnen
         if ($action === 'tabelle' && isset($_GET['liga_id'])) {
@@ -647,6 +658,7 @@ $pageTitle = match($action) {
     'liga_spieltage'=> t('title_liga_detail'),
     'spieltag'     => t('title_spieltag'),
     'tabelle'      => t('title_tabelle'),
+    'handsort'     => t('hs_title'),
     'import'       => t('title_import'),
     'import_review'=> t('title_import_review'),
     'team_logos' => t('tlb_heading'),

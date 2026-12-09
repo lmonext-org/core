@@ -1,5 +1,9 @@
 # Changelog LMOnext
 
+## admin/view_handsort.php
+
+- Changelog: 1.0.0 - Neue Seite "Tabelle sortieren": Spieltag wählen, für jedes Team den gewünschten Platz eintragen, speichern oder auf die berechnete Reihenfolge zurücksetzen. Nur bei aktivierter Handsortierung (HandS=1).
+
 ## admin/view_team_logos.php
 
 - Changelog: 1.0.1 - Hinweiszeile liest die Mindesthöhe aus der globalen Einstellung.
@@ -221,6 +225,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin.php
 
+- Changelog: 1.8.0 - Neue Ansicht "handsort" (admin/view_handsort.php) eingebunden.
 - Changelog: 1.7.3 - Sicherheitsfix: requireCsrf() läuft jetzt vor dem Start des AddonManagers. Zuvor führte bootAdmin() die admin_handlers der Addons (z.B. Tippspiel) aus, bevor das CSRF-Token geprüft wurde; deren POST-Aktionen waren dadurch nicht geschützt.
 - Changelog: 1.7.2 - Handler und Ansicht für den Massen-Upload von Team-Logos eingebunden.
 - Changelog: 1.7.1 - handler_import_merge.php eingebunden, Routing für import_merge/import_merge_review.
@@ -241,6 +246,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/bootstrap.php
 
+- Changelog: 1.33.0 - Neue Funktionen für die Handsortierung: adminHandSortSet(), adminHandSortResetFrom(), adminSpieltagResultSnapshot(), adminLoadLigaService() und adminHandSortContext() (lädt die Liga-Klassen nur bei Bedarf, damit die Tabelle wie im Frontend berechnet wird).
 - Changelog: 1.32.8 - resolveLigaEntrySpieltagNr() hat den optionalen Parameter $useLastViewed (Standard true); mit false wird der zuletzt angesehene Spieltag übersprungen (genutzt vom .l98-Export).
 - Changelog: 1.32.7 - Neue Funktion parseAnstossInput(): wandelt die Anstoßzeit-Eingabe (Datum mit oder ohne Uhrzeit) in "YYYY-MM-DD HH:MM:SS"; nur Datum ergibt 00:00:00, ungültige Eingaben ergeben null.
 - Changelog: 1.32.6 - Fehlerseite und CSRF-Meldung (403) kommen aus der Sprachdatei (lang/admin/de.php, en.php) statt fest im Code.
@@ -301,6 +307,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/data_loader.php
 
+- Changelog: 1.18.0 - Neue Aktion "handsort": lädt die berechnete Tabelle eines Spieltags und die gespeicherte Handsortierung für die Seite "Tabelle sortieren".
 - Changelog: 1.17.6 - KO-Teamauswahl der Folgerunde: Best-of-Serien werden nach gewonnenen Spielen (Team-ID-basiert) ausgewertet, nicht gespielte Restspiele einer entschiedenen Serie blockieren die Auswahl nicht mehr. Dadurch stehen alle Sieger der Vorrunde zur Verfügung.
 - Changelog: 1.17.5 - Datenbankfehler-Meldung kommt aus der Sprachdatei (flash_db_error).
 - Changelog: 1.17.4 - Seitentitel für team_logos und team_logos_review.
@@ -358,6 +365,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Datenbank-Backup/Wiederherstellung für die neue Wartung-Seite (admin/view_wartung.php). Komplett ohne externe Bibliothek/Composer-Paket – SQL-Dump wird selbst geschrieben (analog zum abhängigkeitsfreien PDF-Export in frontend/pdf_export.php), Kompression über die PHP-Kernfunktionen gzencode()/bzcompress() (bzip2 nur wenn die Extension verfügbar ist, sonst wird die Option ausgeblendet). Backups landen in /store (Projekt-Root, per .htaccess abgesichert) und werden nach Anzahl begrenzt (älteste werden automatisch gelöscht, Einstellung "Maximale Anzahl an Backups").
 
 ## admin/handler_export.php
+- Changelog: 1.4.0 - .l98-Export: Bei aktivierter Handsortierung (HandS=1) wird in jeder Runde als erste Zeile HS=<Zielplätze> bzw. HS=0 geschrieben (Format des alten LMO).
 - Changelog: 1.3.4 - Bugfix: Teamvergleich und Spielerstatistik werden im .l98-Export mit den Schlüsseln des alten LMO ausgegeben ("stats" = Team Vergleich, "mittore" = Spielerstatistik; vorher war "stats" die Spielerstatistik und der Teamvergleich fehlte). Teamvergleich gilt ohne gespeicherten Wert als aktiviert. Zusätzlich wird "icsT" ausgegeben, "ShowH2H" entfällt im Export.
 
 - Changelog: 1.3.3 - .l98-Export: Die Option Actual (aktueller Spieltag) wird wie beim Öffnen einer Liga im Admin berechnet (erster Spieltag mit fehlenden Ergebnissen, sonst letzter Spieltag) statt des nie gepflegten Standardwerts 1. Ein alter LMO öffnet die Liga damit auf dem aktuellen Spieltag.
@@ -389,6 +397,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Neue Datei: Oberfläche für den Import in eine vorhandene Liga (Upload-Formular, Team-Zuordnung mit Vorschau, Ergebnisbericht).
 
 ## admin/handler_import_export.php
+- Changelog: 1.16.0 - .l98-Import: HS aus den [RoundN]-Abschnitten wird bei HandS=1 als Handsortierung (liga_options "HS_<N>") übernommen; vorhandene Handsortierungen einer gleichnamigen Liga werden beim Import entfernt.
 - Changelog: 1.15.2 - Import: Dateien ohne "ShowH2H" (alter LMO bzw. neuer LMOnext-Export) werden nach der Belegung des alten LMO gelesen ("stats" -> Teamvergleich/ShowH2H, "mittore" -> Spielerstatistik/stats). Option playoffmode wird übernommen.
 
 - Changelog: 1.15.1 - Die Liga-Option ShowH2H (Teamvergleich) wird beim .l98-Import übernommen.
@@ -434,6 +443,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_liga.php
 
+- Changelog: 1.16.0 - Neue Aktion "save_handsort" (Handsortierung speichern/zurücksetzen). Beim Speichern von Spieltagen werden Handsortierungen ab diesem Spieltag zurückgesetzt, sofern sich Paarungen, Ergebnisse, Status oder Grüne-Tisch-Entscheidungen geändert haben (wie im alten LMO; reine Änderungen von Anstoßzeit, Bericht oder Notiz lassen sie bestehen).
 - Changelog: 1.15.1 - Anstoßzeit wird über parseAnstossInput() geprüft (bisher str_replace + ":00", wodurch aus "2026-12-02T" der ungültige Wert "2026-12-02 :00" wurde).
 - Changelog: 1.15.0 - save_partie_teams speichert die Spielnotiz (notiz_<id>); fehlt das Feld im Formular, bleibt eine vorhandene Notiz unverändert.
 - Changelog: 1.14.2 - team_search: liefert is_freilos mit und sortiert Freilos-Teams ans Ende der Trefferliste (bleiben auswählbar, da für KO-Turniere nötig).
@@ -464,6 +474,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/handler_settings.php
 
+- Changelog: 1.20.3 - Bugfix: Die Option "Handsortierung der Tabelle ermöglichen" (HandS) wurde beim Speichern des Reiters "Spielsystem" immer auf 0 gesetzt, weil das Formularfeld an einen anderen Schlüssel (enableGameSort) gebunden war. Das Feld heißt jetzt HandS; enableGameSort wird nicht mehr überschrieben.
 - Changelog: 1.20.2 - ShowH2H wird gespeichert (nur bei aktivem Addon teamvergleich).
 - Changelog: 1.20.1 - Wird die Best-of-Heimrecht-Folge (playoffmode) geändert, werden die vorhandenen Best-of-Spiele neu ausgerichtet, damit Ergebniseingabe und Ansichten die neue Auswahl übernehmen.
 - Changelog: 1.20.0 - Speichert die neue Option ErgebnisTabelle.
@@ -604,6 +615,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_liga_nav.php
 
+- Changelog: 1.1.0 - Neuer Button "Tabelle sortieren" in der Liga-Navigation, sichtbar nur bei aktivierter Handsortierung (HandS=1).
 - Changelog: 1.0.0 - Neu: gemeinsamer Navigationsblock einer Liga (Name/Typ, ID/Erstellt, Aktions-Buttons, Archivieren-Dropdown, KO-Fehlende-Runden-Hinweis), extrahiert aus dem bisherigen admin/view_liga_detail.php (siehe dessen Historie), damit derselbe Block sowohl auf der Spieltage-Uebersicht (admin/view_liga_spieltage.php) als auch bei der Ergebniseingabe eines einzelnen Spieltags (admin/view_spieltag.php 1.9.0) angezeigt werden kann. Neuer Button "Spieltage-Uebersicht" verlinkt auf die Aktion "liga_spieltage". Enthaelt jetzt auch das JS fuer das Archiv-Dropdown (toggleArchivMenu()), vorher direkt in view_liga_detail.php.
 
 ## admin/view_liga_detail.php
@@ -631,6 +643,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_liga_settings.php
 
+- Changelog: 1.26.1 - Die Checkbox "Handsortierung der Tabelle ermöglichen" ist jetzt an die Option HandS gebunden (vorher enableGameSort).
 - Changelog: 1.26.0 - Anzeigen/Darstellung: Checkbox "Teamvergleich" (Liga-Option ShowH2H), nur bei aktivem Addon teamvergleich sichtbar.
 - Changelog: 1.25.0 - Neue Checkbox "Ergebnisse und Tabelle auf einer Seite" im Reiter Tabelle.
 - Changelog: 1.24.1 - Team-Suche (Datenbank): Freilos-Teams werden in der Trefferliste mit "Freilos" markiert.
@@ -1043,6 +1056,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/de.php
 
+- Changelog: 1.59.0 - Neue Texte für die Seite "Tabelle sortieren" (hs_*).
 - Changelog: 1.58.20 - Neuer Text ls_label_show_h2h.
 - Changelog: 1.58.19 - Neuer Text sp_series_decided.
 - Changelog: 1.58.18 - Neue Texte wiz_label_playoffmode und wiz_hint_playoffmode.
@@ -1184,6 +1198,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/en.php
 
+- Changelog: 1.58.0 - New texts for the "Sort table" page (hs_*).
 - Changelog: 1.57.20 - New text ls_label_show_h2h.
 - Changelog: 1.57.19 - New text sp_series_decided.
 - Changelog: 1.57.18 - New texts wiz_label_playoffmode and wiz_hint_playoffmode.
@@ -1656,6 +1671,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Teil der Umstrukturierung von frontend/data_liga.php in fokussierte Traits (siehe frontend/data_liga.php 3.0.0 für den vollen Kontext der Umstellung). Fassade: fasst alle Liga-Traits zu einer stabilen statischen API zusammen.
 
 ## src/Liga/RenderViewsTrait.php
+- Changelog: 1.42.0 - Neuer Hook "liga.tab_labels" in renderTabsBar(): Addons können Reiter-Bezeichnungen anpassen (genutzt vom Addon player für die "Linkbezeichnung" der Spielerstatistik).
+- Changelog: 1.41.0 - Tabellenansicht, Positionstrend und Fieberkurve berücksichtigen die Handsortierung des jeweiligen Spieltags (nur Gesamttabelle, nicht bei Heim-/Gast-/Hin-/Rückrundentabelle).
 - Changelog: 1.40.5 - Bugfix: renderKalenderView() brach ab, wenn DateTime::createFromFormat() für ein ungültiges Jahr/Monat false lieferte. Jetzt Rückfall auf den aktuellen Monat.
 
 - Changelog: 1.40.4 - Teamvergleich-Icon in der Mannschaftsansicht übergibt die Liga-ID der jeweiligen Partie.
@@ -1725,6 +1742,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/StandingsTrait.php
 
+- Changelog: 1.15.0 - Handsortierung der Tabelle (wie im alten LMO): neue Funktionen parseHandSort() und applyHandSort(), computeStandings() und computePositionTrend() bekommen einen optionalen Parameter für den Spieltag der Handsortierung. Die Handsortierung (liga_options "HandS" + "HS_<Spieltag>") wirkt nur auf die Gesamttabelle und nur auf den Spieltag, für den sie eingetragen wurde; ungültige Einträge werden ignoriert.
 - Changelog: 1.14.0 - renderStrafHinweis() bekommt einen neuen optionalen Parameter $pktLabel (Fortsetzung der ColTore/ColPkt-Korrektur in RenderViewsTrait.php 1.33.0): der "+N Pkt."-Teil des Tooltips bei manuellen Punktkorrekturen zeigte bisher immer die feste Übersetzung "Pkt.", unabhängig von der Liga-Einstellung "Alternative für Pkt." (namePkt). Leerer String (Default) bedeutet weiterhin "normale Übersetzung verwenden", identischer Rückfall wie bei den Tabellen-Spaltenköpfen selbst.
 - Changelog: 1.12.1 - KRITISCHER Bugfix ("Champions-League-Qualifikanten" auf 1 gesetzt und "Meister wird ausgespielt" aktiv, aber der Tabellenzweite bekam keine Markierung, während Meister und Absteiger korrekt markiert wurden): computeStandingsMarkerColor() zählte CL/CK/UC bisher IMMER ab Platz 1 (index=0), unabhängig davon, ob die Meister-Markierung Platz 1 bereits separat belegt. Bei CL=0 deckte "index < CL+CK" den Bereich [0, CK) ab - exakt Platz 1, der aber durch den früheren "index===0 && champEnabled"-Zweig schon per return abgefangen wird und diesen Zweig nie erreicht. Platz 2 (der eigentlich gemeinte erste freie Platz nach dem Meister) wurde dadurch nie erreicht. Behoben mit einem neuen $champOffset, der die CL/CK/UC-Zählung um 1 Platz verschiebt, wenn die Meister-Markierung aktiv ist. Mit drei Szenarien verifiziert: dem genauen Fall (Champ+CK=1, jetzt korrekt Platz 2 markiert), einer Regression ohne Champ-Markierung (CL=3, unverändert Plätze 1-3), und einer Kombination aus allen vier Kategorien (Champ/CL/CK/UC nacheinander ohne Lücke oder Überlappung).
 

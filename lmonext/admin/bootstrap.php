@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: bootstrap.php
- * Fileversion: 1.32.8
+ * Fileversion: 1.33.0
  *
  * PHP version 8.2
  *
@@ -1572,3 +1572,120 @@ function rememberLigaLastSpieltag(PDO $db, int $lid, int $nr) : void
     }
 }
 
+
+/**
+ * Speichert die Handsortierung eines Spieltags (liga_options "HS_<Spieltag>",
+ * siehe StandingsTrait::applyHandSort()). $hs = Zielplätze als zweistellige
+ * Zahlen direkt hintereinander (Format wie im alten LMO, .l98-Schlüssel HS in
+ * [RoundN]); null, '' oder '0' entfernt den Eintrag (= berechnete Reihenfolge).
+ */
+function adminHandSortSet(PDO $db, int $lid, int $nr, ?string $hs) : void
+{
+    $key = 'HS_' . $nr;
+    if ($hs === null || $hs === '' || $hs === '0') {
+        $db->prepare('DELETE FROM ' . tbl('liga_options') . ' WHERE liga_id=? AND option_key=?')->execute([$lid, $key]);
+        return;
+    }
+    $db->prepare(
+        'INSERT INTO ' . tbl('liga_options') . ' (liga_id, option_key, option_value)
+         VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)'
+    )->execute([$lid, $key, $hs]);
+}
+
+/**
+ * Entfernt alle Handsortierungen ab Spieltag $fromNr (einschließlich). Wird
+ * nach geänderten Ergebnissen aufgerufen: die Handsortierung bezieht sich auf
+ * die berechnete Reihenfolge des jeweiligen Spieltags und passt danach nicht
+ * mehr (wie im alten LMO).
+ */
+function adminHandSortResetFrom(PDO $db, int $lid, int $fromNr) : void
+{
+    $s = $db->prepare('SELECT option_key FROM ' . tbl('liga_options') . ' WHERE liga_id=? AND option_key LIKE ?');
+    $s->execute([$lid, 'HS\\_%']);
+    $del = $db->prepare('DELETE FROM ' . tbl('liga_options') . ' WHERE liga_id=? AND option_key=?');
+    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $key) {
+        if (preg_match('/^HS_(\d+)$/', (string)$key, $m) && (int)$m[1] >= $fromNr) {
+            $del->execute([$lid, $key]);
+        }
+    }
+}
+
+/**
+ * Momentaufnahme der tabellenrelevanten Felder aller Partien eines Spieltags
+ * (Paarung, Ergebnis, Status, Grüne-Tisch-Entscheidung). Der Vergleich vor und
+ * nach dem Speichern entscheidet, ob Handsortierungen zurückgesetzt werden
+ * müssen (siehe adminHandSortResetFrom()) - reine Änderungen von Anstoßzeit,
+ * Bericht oder Notiz lassen sie bestehen.
+ */
+function adminSpieltagResultSnapshot(PDO $db, int $lid, int $nr) : string
+{
+    $s = $db->prepare(
+        'SELECT p.id, p.heim_id, p.gast_id, p.h_tore, p.g_tore, p.status, p.gt_entscheidung
+           FROM ' . tbl('liga_partien') . ' p
+           JOIN ' . tbl('liga_spieltage') . ' st ON st.id = p.spieltag_id
+          WHERE st.liga_id = ? AND st.nummer = ? ORDER BY p.id'
+    );
+    $s->execute([$lid, $nr]);
+    return json_encode($s->fetchAll(PDO::FETCH_NUM));
+}
+
+/**
+ * Lädt für die Handsortierung (Seite "Tabelle sortieren") die Liga-Klassen,
+ * die der Admin-Bootstrap bewusst nicht global einbindet (siehe Kommentar bei
+ * den Sport-Profilen weiter oben) - nur bei Bedarf, damit die Tabelle exakt
+ * wie im Frontend berechnet wird (inkl. Strafpunkten, Grüne-Tisch-Wertung usw.).
+ */
+function adminLoadLigaService() : void
+{
+    if (class_exists('\\LMOnext\\Liga\\LigaService', false)) {
+        return;
+    }
+    $dir = dirname(__DIR__) . '/src/Liga/';
+    foreach (['LigaRepositoryTrait', 'SpieltagRepositoryTrait', 'TeamRepositoryTrait', 'TeamFormattingTrait',
+              'TournamentTrait', 'StandingsTrait', 'StatisticsTrait', 'RenderViewsTrait', 'LigaService'] as $f) {
+        require_once $dir . $f . '.php';
+    }
+    if (!defined('TEAM_LOGO_EXT_LIST')) {
+        define('TEAM_LOGO_EXT_LIST', ['svg', 'jpg', 'jpeg', 'png', 'gif']);
+    }
+}
+
+/**
+ * Daten für die Handsortierung eines Spieltags: die rein berechnete Tabelle
+ * (ohne Handsortierung) nach Spieltag $nr sowie die bereits gespeicherte
+ * Handsortierung als Liste der Zielplätze (null = keine).
+ *
+ * @return array{nr:int,spieltage:int[],rows:array<int,array>,places:?array}
+ */
+function adminHandSortContext(PDO $db, int $lid, int $nr) : array
+{
+    adminLoadLigaService();
+    $svc   = '\\LMOnext\\Liga\\LigaService';
+    $all   = $svc::getAllSpieltage($lid);
+    usort($all, static fn(array $a, array $b) => (int)$a['nummer'] <=> (int)$b['nummer']);
+    $nrs   = array_map(static fn(array $s) => (int)$s['nummer'], $all);
+    if (!in_array($nr, $nrs, true)) {
+        // Standard: letzter Spieltag mit mindestens einem Ergebnis, sonst der erste
+        $nr = $nrs[0] ?? 1;
+        $lastPlayed = 0;
+        foreach ($svc::getAllLigaPartien($all, $lid) as $p) {
+            if ($p['h_tore'] !== null && $p['g_tore'] !== null) {
+                $lastPlayed = max($lastPlayed, (int)$p['_spieltag_nummer']);
+            }
+        }
+        if ($lastPlayed > 0) {
+            $nr = $lastPlayed;
+        }
+    }
+    $opts    = $svc::getLigaOptions($lid);
+    $teams   = $svc::getLigaTeamsList($lid);
+    $partien = array_values(array_filter(
+        $svc::getAllLigaPartien($all, $lid),
+        static fn(array $p) => (int)($p['_spieltag_nummer'] ?? 0) <= $nr
+    ));
+    // Bewusst OHNE Handsortierung berechnet: die Zielplätze beziehen sich auf
+    // die berechnete Reihenfolge (siehe StandingsTrait::parseHandSort()).
+    $rows   = $svc::computeStandings($teams, $partien, $opts, $lid, 'overall', $nr);
+    $places = $svc::parseHandSort((string)($opts['HS_' . $nr] ?? '0'), count($rows));
+    return ['nr' => $nr, 'spieltage' => $nrs, 'rows' => $rows, 'places' => $places, 'opts' => $opts];
+}
