@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.42.0
+ * Fileversion: 1.42.1
  *
  * PHP version 8.2
  *
@@ -601,6 +601,23 @@ trait RenderViewsTrait
         if ($nr > $maxNr) {
             $nr = $maxNr;
         }
+        // Spieltag, dessen Handsortierung gilt: bei ausdrücklich gewähltem
+        // Spieltag dieser, sonst (Standardansicht = bis zum letzten Spieltag)
+        // der letzte Spieltag mit mindestens einem Ergebnis. Sonst würde die
+        // Handsortierung des zuletzt gespielten Spieltags nie angezeigt, wenn
+        // spätere Spieltage noch leer sind.
+        $handSortNr = $nr;
+        if ($uptoSpieltag === null || $uptoSpieltag < 1) {
+            $lastPlayedNr = 0;
+            foreach ($allPartienUnfiltered as $p) {
+                if (($p['h_tore'] ?? null) !== null && ($p['g_tore'] ?? null) !== null) {
+                    $lastPlayedNr = max($lastPlayedNr, (int)($p['_spieltag_nummer'] ?? 0));
+                }
+            }
+            if ($lastPlayedNr > 0 && $lastPlayedNr <= $nr) {
+                $handSortNr = $lastPlayedNr;
+            }
+        }
         if ($maxNr > 0) {
             $partien = array_values(array_filter($partien, static fn(array $p) => (int)($p['_spieltag_nummer'] ?? 0) <= $nr));
         }
@@ -639,7 +656,7 @@ trait RenderViewsTrait
             default => 'overall',
         };
 
-        $rows      = self::computeStandings($teams, $partienForMode, $opts, $ligaId, $csMode, $nr, $tableMode === 'gesamt' ? $nr : null);
+        $rows      = self::computeStandings($teams, $partienForMode, $opts, $ligaId, $csMode, $nr, $tableMode === 'gesamt' ? $handSortNr : null);
 
         // Dynamische Tabellenspalten (Beitrag: Torsten Hofmann, Vorbild
         // volleyball-bundesliga.de) - Sportarten mit eigenen Darstellungs-

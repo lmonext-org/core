@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/StandingsTrait.php
- * Fileversion: 1.15.0
+ * Fileversion: 1.16.0
  *
  * PHP version 8.2
  *
@@ -492,7 +492,7 @@ trait StandingsTrait
         // Spielstand. $ligaId ist optional (null), damit computeStandings()
         // für Kontexte ohne Liga-Bezug (z.B. reine Was-wäre-wenn-Berechnungen)
         // unverändert ohne DB-Zugriff nutzbar bleibt.
-        if ($ligaId !== null) {
+        if ($ligaId !== null && empty($ligaOptions['_noStrafen'])) {
             $strafen = self::getLigaStrafpunkte($ligaId);
             foreach ($strafen as $teamId => $s) {
                 if (!isset($rows[$teamId])) {
@@ -535,6 +535,13 @@ trait StandingsTrait
             return $b['tore_h'] <=> $a['tore_h'];
         });
 
+        // Direkter Vergleich (liga_options "Direct", analog zum alten LMO):
+        // punktgleiche Teams werden zuerst nach der Mini-Tabelle aus den
+        // Spielen untereinander geordnet. Nur Gesamttabelle.
+        if ($mode === 'overall' && ($ligaOptions['Direct'] ?? '0') === '1') {
+            $standings = self::applyDirectCompare($standings, $partien, $ligaOptions, $ligaId);
+        }
+
         // Handsortierung (liga_options "HandS" + "HS_<Spieltag>", analog zum
         // alten LMO): gilt nur für die Gesamttabelle und nur für den
         // Spieltag, für den sie eingetragen wurde ($handSortSpieltag, null =
@@ -544,6 +551,70 @@ trait StandingsTrait
         }
 
         return $standings;
+    }
+
+    /**
+     * Direkter Vergleich: ordnet innerhalb jeder Gruppe punktgleicher Teams
+     * nach der Mini-Tabelle der Spiele untereinander (Punkte, Tordifferenz,
+     * erzielte Tore) und danach nach Gesamt-Tordifferenz und Gesamt-Toren.
+     * Die Mini-Tabelle wird mit derselben Punkte-/Wertungslogik berechnet
+     * (rekursiver Aufruf von computeStandings ohne Direct und ohne Strafen).
+     * Reihenfolge der Gruppen und Teams außerhalb von Gleichständen bleibt
+     * unverändert.
+     */
+    public static function applyDirectCompare(array $standings, array $partien, array $ligaOptions, ?int $ligaId = null) : array
+    {
+        $groups = [];
+        foreach ($standings as $row) {
+            $groups[(int)$row['pkt']][] = $row;
+        }
+        $subOpts = $ligaOptions;
+        $subOpts['Direct'] = '0';
+        $subOpts['_noStrafen'] = true;
+        $result = [];
+        foreach ($standings as $row) {
+            $pkt = (int)$row['pkt'];
+            if (!isset($groups[$pkt])) {
+                continue; // Gruppe bereits ausgegeben
+            }
+            $grp = $groups[$pkt];
+            unset($groups[$pkt]);
+            if (count($grp) > 1) {
+                $ids = array_flip(array_map(static fn(array $r) : int => (int)$r['id'], $grp));
+                $subPartien = array_values(array_filter($partien, static function (array $p) use ($ids) : bool {
+                    return isset($ids[(int)($p['heim_id'] ?? 0)]) && isset($ids[(int)($p['gast_id'] ?? 0)]);
+                }));
+                $mini = [];
+                foreach (self::computeStandings($grp, $subPartien, $subOpts, $ligaId, 'overall') as $m) {
+                    $mini[(int)$m['id']] = $m;
+                }
+                usort($grp, static function (array $a, array $b) use ($mini) : int {
+                    $ma = $mini[(int)$a['id']] ?? ['pkt' => 0, 'tore_h' => 0, 'tore_g' => 0];
+                    $mb = $mini[(int)$b['id']] ?? ['pkt' => 0, 'tore_h' => 0, 'tore_g' => 0];
+                    if ($ma['pkt'] !== $mb['pkt']) {
+                        return $mb['pkt'] <=> $ma['pkt'];
+                    }
+                    $da = $ma['tore_h'] - $ma['tore_g'];
+                    $db = $mb['tore_h'] - $mb['tore_g'];
+                    if ($da !== $db) {
+                        return $db <=> $da;
+                    }
+                    if ($ma['tore_h'] !== $mb['tore_h']) {
+                        return $mb['tore_h'] <=> $ma['tore_h'];
+                    }
+                    $ga = $a['tore_h'] - $a['tore_g'];
+                    $gb = $b['tore_h'] - $b['tore_g'];
+                    if ($ga !== $gb) {
+                        return $gb <=> $ga;
+                    }
+                    return $b['tore_h'] <=> $a['tore_h'];
+                });
+            }
+            foreach ($grp as $r) {
+                $result[] = $r;
+            }
+        }
+        return $result;
     }
 
     /**
