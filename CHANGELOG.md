@@ -1339,6 +1339,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/frontend/de.php
 
+- Changelog: 1.64.0 - Neue Schlüssel sport_ih_col_* (Spaltenköpfe der vollständigen Eishockey-Tabelle).
 - Changelog: 1.63.6 - Neue Schlüssel sport_name_*, sport_score_*, sport_col_*, sport_form_* (Sport-Profile).
 - Changelog: 1.63.5 - Neue Schlüssel err_unexpected_*, err_try_later, err_csrf_forbidden und liga_standings_mode_* (Fehlerseite, 403-Meldung, Tabellendarstellung).
 - Changelog: 1.63.4 - Handball-Abkürzungen liga_status_ie_handball ("n.7m") und liga_status_nv_handball ("n.V.").
@@ -1432,6 +1433,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/frontend/en.php
 
+- Changelog: 1.64.0 - New keys sport_ih_col_* (column headers of the full ice hockey table).
 - Changelog: 1.63.5 - Neue Schlüssel sport_name_*, sport_score_*, sport_col_*, sport_form_* (Sport-Profile).
 - Changelog: 1.63.4 - New keys err_unexpected_*, err_try_later, err_csrf_forbidden and liga_standings_mode_* (error page, 403 message, table display).
 - Changelog: 1.63.3 - Handball-Abkürzungen liga_status_ie_handball ("7m") und liga_status_nv_handball ("AET").
@@ -1671,6 +1673,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Initiale Version: Teil der Umstrukturierung von frontend/data_liga.php in fokussierte Traits (siehe frontend/data_liga.php 3.0.0 für den vollen Kontext der Umstellung). Fassade: fasst alle Liga-Traits zu einer stabilen statischen API zusammen.
 
 ## src/Liga/RenderViewsTrait.php
+- Changelog: 1.44.0 - Normale Tabelle: bei Sportarten ohne Unentschieden (SportProfile::supportsDraws() = false, z.B. Eishockey) wird die Spalte "U" ausgeblendet, solange kein Team ein Unentschieden hat (Altdaten bleiben sichtbar). Zusätzlich wertet die Tabelle jetzt die bisher nur gespeicherte Liga-Option "HideDraw" (Einstellung "Tabellenspalte 'Unentschieden' verbergen") aus: ist sie gesetzt, wird die Spalte immer ausgeblendet. Umsetzung über neue Hilfsfunktion removeStandingsColumn(), die die Spalte anhand der Kopfzeile aus dem gerenderten HTML entfernt - dadurch funktioniert es mit allen Templates, auch eigenen.
+- Changelog: 1.43.0 - Eishockey: Umschalter "Tabellendarstellung: kurz | vollständig"; "kurz" bleibt die normale Tabelle (Logos, Form, Trend), "vollständig" nutzt die dynamische Tabelle. Neue Hilfsfunktion renderTmodeNav(); resolveStandingsCell() um die Schlüssel rs, rn, otw, sow, otl, sol, ppg, ppct, gf, ga erweitert (auch im PDF-Export).
 - Changelog: 1.42.1 - Bugfix: Die Tabellenansicht ohne gewählten Spieltag verwendete für die Handsortierung den letzten Spieltag der Liga. Solange spätere Spieltage noch leer sind, wurde die Handsortierung des zuletzt gespielten Spieltags deshalb nicht angezeigt. Jetzt gilt in der Standardansicht die Handsortierung des letzten Spieltags mit Ergebnis.
 - Changelog: 1.42.0 - Neuer Hook "liga.tab_labels" in renderTabsBar(): Addons können Reiter-Bezeichnungen anpassen (genutzt vom Addon player für die "Linkbezeichnung" der Spielerstatistik).
 - Changelog: 1.41.0 - Tabellenansicht, Positionstrend und Fieberkurve berücksichtigen die Handsortierung des jeweiligen Spieltags (nur Gesamttabelle, nicht bei Heim-/Gast-/Hin-/Rückrundentabelle).
@@ -1743,6 +1747,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Liga/StandingsTrait.php
 
+- Changelog: 1.17.0 - Eishockey: computeStandings() zählt zusätzlich Siege/Niederlagen nach Verlängerung (ow/ol, status 2) und nach Penaltyschießen (sw/sl, status 1) für die vollständige Eishockey-Tabelle. Keine Änderung an Punkten oder Reihenfolge.
 - Changelog: 1.16.0 - Direkter Vergleich (Option "Direct", wie im alten LMO): bei Punktgleichheit entscheidet zuerst die Mini-Tabelle aus den Spielen der punktgleichen Teams untereinander (Punkte, Tordifferenz, Tore), danach Gesamt-Tordifferenz und Gesamt-Tore. Neue Funktion applyDirectCompare(); wirkt nur in der Gesamttabelle, ohne gesetzte Option bleibt alles unverändert. Interne Option _noStrafen verhindert, dass Strafen in der Mini-Tabelle doppelt angewendet werden.
 - Changelog: 1.15.0 - Handsortierung der Tabelle (wie im alten LMO): neue Funktionen parseHandSort() und applyHandSort(), computeStandings() und computePositionTrend() bekommen einen optionalen Parameter für den Spieltag der Handsortierung. Die Handsortierung (liga_options "HandS" + "HS_<Spieltag>") wirkt nur auf die Gesamttabelle und nur auf den Spieltag, für den sie eingetragen wurde; ungültige Einträge werden ignoriert.
 - Changelog: 1.14.0 - renderStrafHinweis() bekommt einen neuen optionalen Parameter $pktLabel (Fortsetzung der ColTore/ColPkt-Korrektur in RenderViewsTrait.php 1.33.0): der "+N Pkt."-Teil des Tooltips bei manuellen Punktkorrekturen zeigte bisher immer die feste Übersetzung "Pkt.", unabhängig von der Liga-Einstellung "Alternative für Pkt." (namePkt). Leerer String (Default) bedeutet weiterhin "normale Übersetzung verwenden", identischer Rückfall wie bei den Tabellen-Spaltenköpfen selbst.
@@ -2231,6 +2236,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## src/Sport/IceHockeyProfile.php
 
+- Changelog: 1.2.0 - Darstellungsmodi "kurz" (bisherige Tabelle) und "vollständig" (wie die offizielle DEL-Tabelle: Sp, S, SnV, SnP, N, NnV, NnP, Pkt, Pkt/Sp, P%, GF, GA, Diff). S/N zählen nur reguläre Spielzeit; erwartete Tore (xGF/xGA) der Vorlage werden nicht berechnet.
 - Changelog: 1.1.1 - Sportart-Name, Wertungsbezeichnung, Tabellenspalten, Formularlabels und Prüfmeldungen kommen aus den Sprachdateien statt fest im Code.
 - Changelog: 1.1.0 - Abkürzung für "Entscheidung im Penaltyschießen" ist jetzt "n.P." statt "i.E." (Hinweis aus dem Forum). Die Zusätze für Penaltyschießen und Verlängerung kommen aus den Sprachdateien (liga_status_ie_icehockey, liga_status_nv_icehockey) statt fest im Code.
 - Changelog: 1.0.0 - Neu (Beitrag: Torsten Hofmann). Unverändert übernommen.

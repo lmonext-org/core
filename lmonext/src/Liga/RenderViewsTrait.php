@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/RenderViewsTrait.php
- * Fileversion: 1.42.1
+ * Fileversion: 1.44.0
  *
  * PHP version 8.2
  *
@@ -667,8 +667,19 @@ trait RenderViewsTrait
         // ohne eigene Modi (leeres getDisplayModes()) nutzen unverändert
         // die bestehende Logik unten.
         $sportProfile = self::sportProfile($ligaId);
+        $tmodeNavHtml = '';
         if (!empty($sportProfile->getDisplayModes())) {
-            return self::renderDynamicStandingsTable($rows, $sportProfile, $ligaId, $opts, $nr, $maxNr, $tableMode);
+            // Eishockey: "kurz" bleibt die normale Tabelle (Logos, Form,
+            // Trend), nur "vollständig" nutzt die dynamischen Spalten.
+            $profileModes = $sportProfile->getDisplayModes();
+            $curTmode = (string)($_GET['tmode'] ?? $profileModes[0]);
+            if (!in_array($curTmode, $profileModes, true)) {
+                $curTmode = $profileModes[0];
+            }
+            if ($sportProfile->getKey() !== 'icehockey' || $curTmode !== $profileModes[0]) {
+                return self::renderDynamicStandingsTable($rows, $sportProfile, $ligaId, $opts, $nr, $maxNr, $tableMode);
+            }
+            $tmodeNavHtml = self::renderTmodeNav($profileModes, $curTmode, $ligaId, $nr, $maxNr, $tableMode);
         }
 
         $favTeamId = self::resolveTeamNumberToId($ligaId, (int)($opts['favTeam'] ?? 0));
@@ -724,7 +735,14 @@ trait RenderViewsTrait
         $spieltagNav = self::renderStandingsSpieltagNav($ligaId, $nr, $maxNr, $tableMode);
         $modeNav     = self::renderStandingsModeNav($ligaId, $tableMode, $nr, $maxNr, $showHeimAusw, $showHinRueck);
 
-        return $modeNav . renderPartial('standings_view', [
+        // Sportarten ohne Unentschieden (Eishockey): die "U"-Spalte ausblenden,
+        // solange wirklich kein Team ein Unentschieden hat (Altdaten bleiben
+        // sichtbar). Die Spalte wird nach dem Rendern per Kopfzeilen-Text
+        // entfernt, damit alle (auch eigene) Templates funktionieren.
+        $hideDrawCol = ($opts['HideDraw'] ?? '0') === '1'
+            || (!$sportProfile->supportsDraws() && array_sum(array_column($rows, 'u')) === 0);
+
+        $standingsHtml = renderPartial('standings_view', [
             'ColPlatz'    => h(tf('liga_standings_col_platz')),
             'ColTeam'     => h(tf('liga_standings_col_team')),
             'ColSp'       => h(tf('liga_standings_col_sp')),
@@ -741,6 +759,68 @@ trait RenderViewsTrait
             'SpieltagNavOben'  => $spieltagNav,
             'SpieltagNavUnten' => $spieltagNav,
         ]);
+        if ($hideDrawCol) {
+            $standingsHtml = self::removeStandingsColumn($standingsHtml, tf('liga_standings_col_u'));
+        }
+        return $modeNav . $standingsHtml . $tmodeNavHtml;
+    }
+
+    /**
+     * Entfernt aus einer gerenderten Tabelle die Spalte, deren Kopfzelle
+     * (<th>) den Text $headerLabel trägt, samt der Zellen in allen Zeilen.
+     * Ändert nichts, wenn die Spalte nicht eindeutig gefunden wird oder
+     * eine Zeile eine andere Zellenzahl hat (z.B. colspan-Zeilen bleiben
+     * unberührt).
+     */
+    private static function removeStandingsColumn(string $html, string $headerLabel) : string
+    {
+        $cellRe = '#<t([hd])\b[^>]*>.*?</t\1>#s';
+        if (!preg_match('#<thead\b.*?<tr\b[^>]*>(.*?)</tr>#s', $html, $hm) || !preg_match_all($cellRe, $hm[1], $heads)) {
+            return $html;
+        }
+        $idx = null;
+        foreach ($heads[0] as $i => $cell) {
+            if (trim(html_entity_decode(strip_tags($cell))) === trim(html_entity_decode($headerLabel))) {
+                $idx = $i;
+                break;
+            }
+        }
+        if ($idx === null) {
+            return $html;
+        }
+        $nCols = count($heads[0]);
+        return (string)preg_replace_callback('#(<tr\b[^>]*>)(.*?)(</tr>)#s', static function (array $m) use ($cellRe, $idx, $nCols) : string {
+            if (!preg_match_all($cellRe, $m[2], $cells) || count($cells[0]) !== $nCols) {
+                return $m[0];
+            }
+            $n = 0;
+            $inner = preg_replace_callback($cellRe, static function (array $c) use (&$n, $idx) : string {
+                return $n++ === $idx ? '' : $c[0];
+            }, $m[2]);
+            return $m[1] . $inner . $m[3];
+        }, $html);
+    }
+
+    /**
+     * "Tabellendarstellung: kurz vollständig"-Links (aktiver Modus fett).
+     * Gemeinsam genutzt von der dynamischen Tabelle und der normalen Tabelle
+     * von Sportarten, deren Standardmodus die normale Tabelle ist (Eishockey).
+     */
+    private static function renderTmodeNav(array $modes, string $tmode, int $ligaId, int $nr, int $maxNr, string $tableMode) : string
+    {
+        $nrParam = ($nr > 0 && ($nr < $maxNr || self::$standingsLinkView === 'ergebnisse')) ? ('&nr=' . $nr) : '';
+        $modeLabels = [
+            'short'  => tf('liga_standings_mode_short'),
+            'medium' => tf('liga_standings_mode_medium'),
+            'long'   => tf('liga_standings_mode_long'),
+        ];
+        $links = [];
+        foreach ($modes as $m) {
+            $label = h($modeLabels[$m] ?? $m);
+            $url = '?id=' . $ligaId . '&view=' . self::$standingsLinkView . '&table=' . $tableMode . $nrParam . '&tmode=' . $m;
+            $links[] = $m === $tmode ? '<strong>' . $label . '</strong>' : '<a href="' . h($url) . '">' . $label . '</a>';
+        }
+        return '<p class="standings-tmode-nav">' . h(tf('liga_standings_darstellung')) . ': ' . implode(' ', $links) . '</p>';
     }
 
     /**
@@ -874,6 +954,19 @@ trait RenderViewsTrait
             'p2'    => (string)($r['w32'] ?? 0),
             'p1'    => (string)($r['l23'] ?? 0),
             'p0'    => (string)(($r['l13'] ?? 0) + ($r['l03'] ?? 0)),
+            // Eishockey (vollständige Tabelle): S/N nur in regulärer Spielzeit,
+            // n.V./i.E. getrennt, Punkte pro Spiel (3 Dezimalstellen) und
+            // Punkteprozent (Pkt / (3 * Spiele)), Torverhältnis, Differenz.
+            'rs'    => (string)max(0, ($r['s'] ?? 0) - ($r['ow'] ?? 0) - ($r['sw'] ?? 0)),
+            'rn'    => (string)max(0, ($r['n'] ?? 0) - ($r['ol'] ?? 0) - ($r['sl'] ?? 0)),
+            'otw'   => (string)($r['ow'] ?? 0),
+            'sow'   => (string)($r['sw'] ?? 0),
+            'otl'   => (string)($r['ol'] ?? 0),
+            'sol'   => (string)($r['sl'] ?? 0),
+            'ppg'   => ($r['sp'] ?? 0) > 0 ? number_format($r['pkt'] / $r['sp'], 3, ',', '') : '0,000',
+            'ppct'  => ($r['sp'] ?? 0) > 0 ? number_format($r['pkt'] / (3 * $r['sp']) * 100, 1, ',', '') : '0,0',
+            'gf'    => (string)$r['tore_h'],
+            'ga'    => (string)$r['tore_g'],
             'bquot' => self::formatQuotient($r['balls_h'] ?? 0, $r['balls_g'] ?? 0),
             'bverh' => ($r['balls_h'] ?? 0) . ':' . ($r['balls_g'] ?? 0),
             'squot' => self::formatQuotient($r['tore_h'] ?? 0, $r['tore_g'] ?? 0),

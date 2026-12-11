@@ -6,7 +6,7 @@ namespace LMOnext\Sport;
 /**
  * Projekt: LMOnext
  * Filename: src/Sport/IceHockeyProfile.php
- * Fileversion: 1.1.1
+ * Fileversion: 1.2.0
  *
  * PHP version 8.2
  *
@@ -141,10 +141,37 @@ final class IceHockeyProfile implements SportProfile
         return $errors;
     }
 
-    public function getDisplayModes(): array { return []; }
+    /**
+     * Darstellungsmodi: "kurz" = die normale Tabelle (Sp/S/U/N/Tore/Diff/Pkt
+     * samt Logos, Form und Trend), "vollständig" = DEL-Tabelle mit Siegen/
+     * Niederlagen getrennt nach regulärer Spielzeit, Verlängerung und
+     * Penaltyschießen, Punkten pro Spiel, Punkteprozent und Torverhältnis.
+     */
+    public function getDisplayModes(): array { return ['short', 'long']; }
 
     public function getStandingsColumnsForMode(string $mode = 'short'): array
     {
+        if ($mode === 'long') {
+            // Vorbild: offizielle Tabelle der Deutschen Eishockey Liga
+            // (GP, W, OTW, SOW, L, OTL, SOL, P, P/GP, P%, GF, GA, GDIFF).
+            // W/L = nur in regulärer Spielzeit; die erwarteten Tore (xGF/xGA)
+            // der Vorlage sind externe Daten und werden nicht berechnet.
+            return [
+                ['key' => 'sp',   'label' => tf('sport_ih_col_sp'),   'class' => 'st-num'],
+                ['key' => 'rs',   'label' => tf('sport_ih_col_s'),    'class' => 'st-num'],
+                ['key' => 'otw',  'label' => tf('sport_ih_col_otw'),  'class' => 'st-num'],
+                ['key' => 'sow',  'label' => tf('sport_ih_col_sow'),  'class' => 'st-num'],
+                ['key' => 'rn',   'label' => tf('sport_ih_col_n'),    'class' => 'st-num'],
+                ['key' => 'otl',  'label' => tf('sport_ih_col_otl'),  'class' => 'st-num'],
+                ['key' => 'sol',  'label' => tf('sport_ih_col_sol'),  'class' => 'st-num'],
+                ['key' => 'pkt',  'label' => tf('sport_ih_col_pkt'),  'class' => 'st-pkt'],
+                ['key' => 'ppg',  'label' => tf('sport_ih_col_ppg'),  'class' => 'st-num'],
+                ['key' => 'ppct', 'label' => tf('sport_ih_col_ppct'), 'class' => 'st-num'],
+                ['key' => 'gf',   'label' => tf('sport_ih_col_gf'),   'class' => 'st-num'],
+                ['key' => 'ga',   'label' => tf('sport_ih_col_ga'),   'class' => 'st-num'],
+                ['key' => 'diff', 'label' => tf('sport_ih_col_diff'), 'class' => 'st-num'],
+            ];
+        }
         return $this->getStandingsColumns();
     }
 

@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: src/Liga/StandingsTrait.php
- * Fileversion: 1.16.0
+ * Fileversion: 1.17.0
  *
  * PHP version 8.2
  *
@@ -454,6 +454,15 @@ trait StandingsTrait
                     $rows[$gId]['pkt'] += $curL;
                     $rows[$gId]['minuspunkte'] += $curW;
                 }
+                // Siege/Niederlagen nach Verlängerung (n.V.) bzw. Penalty-
+                // schießen (i.E.) für die Eishockey-Tabelle (OTW/SOW/OTL/SOL).
+                $et = (int)($p['status'] ?? 0);
+                if ($et === 1 || $et === 2) {
+                    $kW = $et === 2 ? 'ow' : 'sw';
+                    $kL = $et === 2 ? 'ol' : 'sl';
+                    if ($trackHome) { $rows[$hId][$kW] = ($rows[$hId][$kW] ?? 0) + 1; }
+                    if ($trackAway) { $rows[$gId][$kL] = ($rows[$gId][$kL] ?? 0) + 1; }
+                }
             } elseif ($gtHeimGewinnt === false || ($gtHeimGewinnt === null && $ht < $gt)) {
                 if ($trackAway) {
                     $rows[$gId]['s']++;
@@ -464,6 +473,13 @@ trait StandingsTrait
                     $rows[$hId]['n']++;
                     $rows[$hId]['pkt'] += $curL;
                     $rows[$hId]['minuspunkte'] += $curW;
+                }
+                $et = (int)($p['status'] ?? 0);
+                if ($et === 1 || $et === 2) {
+                    $kW = $et === 2 ? 'ow' : 'sw';
+                    $kL = $et === 2 ? 'ol' : 'sl';
+                    if ($trackAway) { $rows[$gId][$kW] = ($rows[$gId][$kW] ?? 0) + 1; }
+                    if ($trackHome) { $rows[$hId][$kL] = ($rows[$hId][$kL] ?? 0) + 1; }
                 }
             } else {
                 // Unentschieden kann hier nur noch bei einer ECHTEN

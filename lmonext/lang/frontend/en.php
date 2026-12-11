@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/frontend/en.php
- * Fileversion: 1.63.5
+ * Fileversion: 1.64.0
  *
  * PHP version 8.2
  *
@@ -272,6 +272,19 @@ return [
     'sport_col_n' => 'L',
     'sport_col_diff' => 'GD',
     'sport_col_pkt' => 'Pts',
+    'sport_ih_col_sp' => 'GP',
+    'sport_ih_col_s' => 'W',
+    'sport_ih_col_otw' => 'OTW',
+    'sport_ih_col_sow' => 'SOW',
+    'sport_ih_col_n' => 'L',
+    'sport_ih_col_otl' => 'OTL',
+    'sport_ih_col_sol' => 'SOL',
+    'sport_ih_col_pkt' => 'P',
+    'sport_ih_col_ppg' => 'P/GP',
+    'sport_ih_col_ppct' => 'P%',
+    'sport_ih_col_gf' => 'GF',
+    'sport_ih_col_ga' => 'GA',
+    'sport_ih_col_diff' => 'GDIFF',
     'sport_col_points_pm' => 'Pts+/:Pts-',
     'sport_form_quarters' => 'Quarters',
     'sport_form_overtime' => 'Overtime',
