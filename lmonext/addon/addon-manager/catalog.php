@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: catalog.php
- * Fileversion: 1.0.1
+ * Fileversion: 1.0.2
  *
  * PHP version 8.2
  *
@@ -39,6 +39,7 @@ function getOfficialAddonCatalog() : array
     return [
         'viewer' => [
             'name'       => 'Spieltag-Viewer',
+            'addon'      => 'spieltag-viewer',
             'icon'       => '📅',
             'type'       => 'standalone',
             'author'     => 'Dietmar Kersting, Torsten Hofmann',
@@ -55,6 +56,7 @@ function getOfficialAddonCatalog() : array
         ],
         'mini-next' => [
             'name'       => 'Mini-Next',
+            'addon'      => 'mini-tabelle',
             'icon'       => '⏭️',
             'type'       => 'standalone',
             'author'     => 'Dietmar Kersting, Torsten Hofmann',
@@ -63,6 +65,7 @@ function getOfficialAddonCatalog() : array
         ],
         'ewige' => [
             'name'       => 'Ewige Tabelle',
+            'addon'      => 'ewige-tabelle',
             'icon'       => '📈',
             'type'       => 'standalone',
             'author'     => 'Dietmar Kersting, Torsten Hofmann',
@@ -79,6 +82,7 @@ function getOfficialAddonCatalog() : array
         ],
         'meister' => [
             'name'       => 'Liga-Klassen-Rekorde',
+            'addon'      => 'liga-klassen-rekorde',
             'icon'       => '🏆',
             'type'       => 'standalone',
             'author'     => 'Dietmar Kersting',
@@ -142,4 +146,16 @@ function getOfficialAddonCatalog() : array
             'short_desc' => 'Scrollendes Laufband oberhalb der Liga-Tabs — freier Text oder aktuelle Ergebnisse.',
         ],
     ];
+}
+
+/**
+ * Liefert den Ordnernamen (= Name in addon.json), unter dem ein
+ * Katalogeintrag im Ordner addon/ installiert wird. Weicht er vom
+ * Katalog-Schlüssel ab (z.B. 'viewer' -> 'spieltag-viewer'), steht er im
+ * Feld 'addon'; sonst ist es der Katalog-Schlüssel selbst. Mini-Next ist
+ * Teil von mini-tabelle (gemeinsames Repository).
+ */
+function getCatalogAddonName(string $slug, array $entry) : string
+{
+    return (string)($entry['addon'] ?? $slug);
 }

@@ -31,6 +31,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## addon/addon-manager/ (handler_addons.php, view_addons.php, lang/de.php, lang/en.php, addon.json)
 
+- Changelog: addon.json 1.8.2 / view_addons.php 2.5.5 / catalog.php 1.0.2 - Katalog-Tab "Entdecken": Bereits installierte Addons werden wieder als installiert erkannt. Bisher wurde nach dem Katalog-Schlüssel gesucht, der bei vier Einträgen vom Ordnernamen des installierten Addons abweicht (viewer/spieltag-viewer, ewige/ewige-tabelle, meister/liga-klassen-rekorde, mini-next/mini-tabelle). Die Einträge haben jetzt das Feld 'addon' mit dem tatsächlichen Namen; neue Hilfsfunktion getCatalogAddonName(). Dadurch stimmen auch die Anzahl am Reiter und die Anzeige "Aktiv/Inaktiv".
 - Changelog: view_addons.php 2.5.4 - Katalogbeschreibungen im Entdecken-Tab kommen aus den Sprachdateien (addons_catalog_desc_<slug>); catalog.php dient als Fallback. lang/de.php, lang/en.php: neue Schlüssel addons_catalog_desc_*.
 - Changelog: handler_addons.php 1.5.1 - Upload-Fehlertexte und Debug-Meldungen kommen aus den Sprachdateien.
 - Changelog: lang/de.php, lang/en.php - Neue Schlüssel addons_upload_err_* und addons_debug_*.

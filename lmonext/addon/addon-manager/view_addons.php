@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_addons.php
- * Fileversion: 2.5.4
+ * Fileversion: 2.5.5
  *
  * PHP version 8.2
  *
@@ -108,7 +108,7 @@ usort($displayAddons, function ($a, $b) {
         'both'      => ['label' => t('addons_tab_both'),      'count' => count($byType['both'])],
         'standalone'=> ['label' => t('addons_tab_standalone'),'count' => count($byType['standalone'])],
         'catalog'   => ['label' => '🧭 ' . t('addons_tab_catalog'),
-                         'count' => count(array_filter(array_keys($officialCatalog), fn($slug) => !isset($allAddons[$slug])))],
+                         'count' => count(array_filter($officialCatalog, fn($c, $slug) => !isset($allAddons[getCatalogAddonName((string)$slug, $c)]), ARRAY_FILTER_USE_BOTH))],
         'settings'  => ['label' => '⚙ ' . t('addons_tab_settings'), 'count' => null],
     ];
     foreach ($tabs as $tabKey => $tabInfo) {
@@ -136,7 +136,7 @@ usort($displayAddons, function ($a, $b) {
 
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
 <?php foreach ($officialCatalog as $slug => $c) {
-        $already = $allAddons[$slug] ?? null; ?>
+        $already = $allAddons[getCatalogAddonName((string)$slug, $c)] ?? null; ?>
     <div class="card" style="margin:0;padding:18px;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:flex-start;gap:10px">
         <span style="font-size:1.6rem;line-height:1"><?= $c['icon'] ?></span>
