@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_handsort.php
- * Fileversion: 1.0.0
+ * Fileversion: 1.1.0
  *
  * PHP version 8.2
  *
@@ -34,6 +34,9 @@ $hsEnabled = ($handsortData['opts']['HandS'] ?? '0') === '1';
         <a href="?action=liga_settings&id=<?php echo $hsLid; ?>&tab=spielsystem" class="btn btn-muted"><?php echo h(t('ld_btn_settings')); ?></a>
 <?php } else { ?>
         <p class="text-muted" style="font-size:.85rem;margin-bottom:14px"><?php echo h(t('hs_info')); ?></p>
+<?php if (($handsortData['opts']['Direct'] ?? '0') === '1') { ?>
+        <p style="font-size:.85rem;margin-bottom:14px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2)"><?php echo h(t('hs_warn_direct')); ?></p>
+<?php } ?>
 
         <form method="get" style="margin-bottom:14px;display:flex;gap:8px;align-items:center">
           <input type="hidden" name="action" value="handsort">

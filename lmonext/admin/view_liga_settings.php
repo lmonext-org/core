@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_liga_settings.php
- * Fileversion: 1.26.1
+ * Fileversion: 1.26.2
  *
  * PHP version 8.2
  *
@@ -642,6 +642,19 @@ if ($tab === 'grundwerte') { ?>
             <tr><td style="padding:7px 12px"><label><input type="checkbox" name="Spez" value="1"<?= $oc('Spez')?' checked':'' ?>> <?= h(t('ls_cb_spez')) ?></label></td></tr>
             <tr><td style="padding:7px 12px"><label><input type="checkbox" name="HandS" value="1"<?php echo $oc('HandS')?' checked':''; ?>> <?= h(t('ls_cb_hand_sort')) ?></label></td></tr>
           </table>
+<?php
+$hsSaved = false;
+if ($oc('HandS')) {
+    foreach ($opts as $hsKey => $hsVal) {
+        if (strpos((string)$hsKey, 'HS_') === 0 && (string)$hsVal !== '' && (string)$hsVal !== '0') {
+            $hsSaved = true;
+            break;
+        }
+    }
+}
+if ($hsSaved) { ?>
+          <p style="font-size:.85rem;margin-top:10px;max-width:500px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2)"><?php echo h(t('ls_hs_warn_saved')); ?></p>
+<?php } ?>
 
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;max-width:500px">
             <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:12px"><?= h(t('ls_heading_punktesystem')) ?></div>

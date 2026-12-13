@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/en.php
- * Fileversion: 1.58.0
+ * Fileversion: 1.59.0
  *
  * PHP version 8.2
  *
@@ -811,6 +811,7 @@ return [
     'ls_cb_direct_compare' => 'Head-to-head comparison',
     'ls_cb_spez'           => 'Goals scored count before goal difference',
     'ls_cb_hand_sort'      => 'Enable manual table sorting',
+    'ls_hs_warn_saved'     => 'Note: this league has saved manual sortings. They refer to the calculated order. If you change "Head-to-head comparison" or other sorting options, that order may shift – check the "Sort table" page afterwards. For leagues from LMO 4, head-to-head comparison is normally off.',
     'ls_heading_punktesystem' => 'Points system',
     'ls_col_win'           => 'W',
     'ls_col_draw'          => 'D',
@@ -1044,6 +1045,7 @@ return [
     'hs_state_calc'      => 'The calculated order applies to this matchday.',
     'hs_btn_save'        => 'Save sorting',
     'hs_btn_reset'       => 'Reset (calculated order)',
+    'hs_warn_direct'     => 'Note: head-to-head comparison is active and is part of the calculated order. Manual sorting refers to that order. If this league comes from LMO 4 and was sorted there without head-to-head comparison, switch the option off in the league settings – otherwise the table will differ from your manual sorting.',
     'hs_not_enabled'     => 'Manual sorting is not enabled for this league. You can enable it in the league settings (game system).',
     'hs_flash_saved'     => 'Manual sorting for matchday {n} saved.',
     'hs_flash_reset'     => 'Manual sorting for matchday {n} removed – the calculated order applies.',

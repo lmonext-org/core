@@ -2,6 +2,7 @@
 
 ## admin/view_handsort.php
 
+- Changelog: 1.1.0 - Hinweis, wenn „Direkter Vergleich“ aktiv ist: Die Handsortierung bezieht sich auf die berechnete Reihenfolge inklusive direktem Vergleich.
 - Changelog: 1.0.0 - Neue Seite "Tabelle sortieren": Spieltag wählen, für jedes Team den gewünschten Platz eintragen, speichern oder auf die berechnete Reihenfolge zurücksetzen. Nur bei aktivierter Handsortierung (HandS=1).
 
 ## admin/view_team_logos.php
@@ -644,6 +645,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_liga_settings.php
 
+- Changelog: 1.26.2 - Hinweis im Tab Spielsystem, wenn gespeicherte Handsortierungen vorhanden sind und Sortieroptionen geändert werden.
 - Changelog: 1.26.1 - Die Checkbox "Handsortierung der Tabelle ermöglichen" ist jetzt an die Option HandS gebunden (vorher enableGameSort).
 - Changelog: 1.26.0 - Anzeigen/Darstellung: Checkbox "Teamvergleich" (Liga-Option ShowH2H), nur bei aktivem Addon teamvergleich sichtbar.
 - Changelog: 1.25.0 - Neue Checkbox "Ergebnisse und Tabelle auf einer Seite" im Reiter Tabelle.
@@ -1057,6 +1059,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/de.php
 
+- Changelog: 1.60.0 - Neue Texte ls_hs_warn_saved und hs_warn_direct (Hinweise zur Handsortierung).
 - Changelog: 1.59.0 - Neue Texte für die Seite "Tabelle sortieren" (hs_*).
 - Changelog: 1.58.20 - Neuer Text ls_label_show_h2h.
 - Changelog: 1.58.19 - Neuer Text sp_series_decided.
@@ -1199,6 +1202,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/admin/en.php
 
+- Changelog: 1.59.0 - New texts ls_hs_warn_saved and hs_warn_direct (manual sorting notes).
 - Changelog: 1.58.0 - New texts for the "Sort table" page (hs_*).
 - Changelog: 1.57.20 - New text ls_label_show_h2h.
 - Changelog: 1.57.19 - New text sp_series_decided.

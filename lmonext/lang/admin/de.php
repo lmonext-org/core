@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: lang/admin/de.php
- * Fileversion: 1.59.0
+ * Fileversion: 1.60.0
  *
  * PHP version 8.2
  *
@@ -812,6 +812,7 @@ return [
     'ls_cb_direct_compare' => 'Direkter Vergleich',
     'ls_cb_spez'           => 'erzielte Tore zählen vor Tordifferenz',
     'ls_cb_hand_sort'      => 'Handsortierung der Tabelle ermöglichen',
+    'ls_hs_warn_saved'     => 'Hinweis: Für diese Liga sind Handsortierungen gespeichert. Sie beziehen sich auf die berechnete Reihenfolge. Wenn du „Direkter Vergleich“ oder andere Sortieroptionen änderst, kann sich diese Reihenfolge verschieben – prüfe danach die Seite „Tabelle sortieren“. Bei Ligen aus LMO 4 ist „Direkter Vergleich“ normalerweise aus.',
     'ls_heading_punktesystem' => 'Punktesystem',
     'ls_col_win'           => 'S',
     'ls_col_draw'          => 'U',
@@ -1043,6 +1044,7 @@ return [
     'hs_state_calc'      => 'Für diesen Spieltag gilt die berechnete Reihenfolge.',
     'hs_btn_save'        => 'Sortierung speichern',
     'hs_btn_reset'       => 'Zurücksetzen (berechnete Reihenfolge)',
+    'hs_warn_direct'     => 'Hinweis: „Direkter Vergleich“ ist aktiv und fließt in die berechnete Reihenfolge ein. Die Handsortierung bezieht sich darauf. Stammt die Liga aus LMO 4 und wurde dort ohne direkten Vergleich sortiert, schalte die Option in den Liga-Einstellungen aus – sonst weicht die Tabelle von deiner Handsortierung ab.',
     'hs_not_enabled'     => 'Die Handsortierung ist für diese Liga nicht aktiviert. Du kannst sie in den Liga-Einstellungen (Spielsystem) einschalten.',
     'hs_flash_saved'     => 'Handsortierung für Spieltag {n} gespeichert.',
     'hs_flash_reset'     => 'Handsortierung für Spieltag {n} entfernt – es gilt die berechnete Reihenfolge.',
