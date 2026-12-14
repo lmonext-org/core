@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_import_merge.php
- * Fileversion: 1.3.2
+ * Fileversion: 1.3.3
  *
  * PHP version 8.2
  *
@@ -500,6 +500,10 @@ function mergeApplyL98(int $ligaId, array $data, array $map, bool $overwrite, bo
             $unmappedHere = false; // nicht zuordenbare Teams -> in diesem Spieltag nichts entfernen
 
             foreach (($st['partien'] ?? []) as $p) {
+                // Offene Begegnung der Datei (TA=0/TB=0, z. B. Rückrunde ohne
+                // Paarungen): nicht als "nicht zuordenbar" zählen, fehlende Zeilen
+                // werden nach der Schleife angelegt.
+                if (!empty($p['offen'])) { continue; }
                 $h = $teamId[$p['heim']] ?? null;
                 $g = $teamId[$p['gast']] ?? null;
                 if (!$h || !$g) { $counts['unmapped']++; $unmappedHere = true; continue; }
@@ -597,6 +601,34 @@ function mergeApplyL98(int $ligaId, array $data, array $map, bool $overwrite, bo
                 } else {
                     $counts['filled']++;
                     $details[] = ['nr' => $nr, 'text' => $label($names, $h, $g), 'type' => 'filled', 'res' => $fileRes];
+                }
+            }
+
+            // ── Offene Begegnungen der Datei (TA=0/TB=0) ──
+            // Hat der Spieltag weniger Begegnungen als die Datei, werden die
+            // fehlenden als offene Begegnungen mit dem Platzhalterteam "___"
+            // angelegt (z. B. Rückrunde ohne Paarungen), damit sie später im
+            // Spieltag befüllt werden können. Vorhandene Platzhalter bleiben
+            // beim Entfernen unangetastet.
+            $nOpenFile = 0;
+            foreach (($st['partien'] ?? []) as $pOpen) { if (!empty($pOpen['offen'])) { $nOpenFile++; } }
+            if ($nOpenFile > 0) {
+                $dummyOpen = getOrCreateDummyTeam();
+                foreach ($existing as $e) {
+                    if ((int)$e['heim_id'] === $dummyOpen && (int)$e['gast_id'] === $dummyOpen) { $keep[(int)$e['id']] = true; }
+                }
+                $missing = min($nOpenFile, count($st['partien']) - count($existing));
+                $sPo = $db->prepare('INSERT INTO '.tbl('liga_partien').' (spieltag_id,heim_id,gast_id,heim_label,gast_label,spiel_nr) VALUES (?,?,?,?,?,?)');
+                for ($i = 0; $i < $missing; $i++) {
+                    $maxNr++;
+                    $sPo->execute([$stid, $dummyOpen, $dummyOpen, '___', '___', (string)$maxNr]);
+                    $newId = (int)$db->lastInsertId();
+                    $undo['created'][] = $newId;
+                    $keep[$newId] = true;
+                    $existing[] = ['id' => $newId, 'heim_id' => $dummyOpen, 'gast_id' => $dummyOpen, 'hn' => '___', 'gn' => '___',
+                                   'h_tore' => null, 'g_tore' => null, 'zeit' => null, 'spiel_nr' => (string)$maxNr, 'gt_entscheidung' => 0];
+                    $counts['created']++;
+                    $details[] = ['nr' => $nr, 'text' => '___ – ___', 'type' => 'created', 'res' => ''];
                 }
             }
 

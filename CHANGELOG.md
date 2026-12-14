@@ -380,6 +380,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.2.0 - Duplikat Actual entfernt; KlFin/playdown/playoffmode ergaenzt; ORDER BY p.spiel_nr -> spiel_nr
 
 ## admin/handler_import_merge.php
+- Changelog: 1.3.3 - Übernahme in eine vorhandene Liga: Begegnungen der Datei mit TA=0/TB=0 (z. B. Rückrunde ohne Paarungen) gelten nicht mehr als "nicht zuordenbar". Hat ein Spieltag weniger Begegnungen als die Datei, werden die fehlenden als offene Begegnungen mit dem Platzhalterteam "___" angelegt und sind per "Rückgängig" entfernbar; vorhandene Platzhalter bleiben beim Entfernen unangetastet.
 
 - Changelog: 1.3.2 - Zielauswahl enthält auch archivierte Ligen/Turniere (ohne sie zu reaktivieren; aktive zuerst, archivierte danach mit Kennzeichnung).
 - Changelog: 1.3.1 - KO-Übernahme: GA/GB der Datei als Tore von Team A/Team B gelesen (Umrechnung auf Heim/Gast der Ziel-Runde); dient auch zum Korrigieren bereits falsch importierter KO-Turniere (mit "überschreiben").
@@ -399,6 +400,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 - Changelog: 1.0.0 - Neue Datei: Oberfläche für den Import in eine vorhandene Liga (Upload-Formular, Team-Zuordnung mit Vorschau, Ergebnisbericht).
 
 ## admin/handler_import_export.php
+- Changelog: 1.17.0 - .l98-Import (Liga): Begegnungen mit TA=0 und TB=0 (z. B. Rückrunde ohne Paarungen) werden als offene Begegnungen mit dem Platzhalterteam "___" angelegt, statt übersprungen zu werden. So lassen sie sich im Spieltag nachträglich mit Teams und Anstoßzeiten füllen. Ein erneuter Import legt sie nicht doppelt an.
 - Changelog: 1.16.0 - .l98-Import: HS aus den [RoundN]-Abschnitten wird bei HandS=1 als Handsortierung (liga_options "HS_<N>") übernommen; vorhandene Handsortierungen einer gleichnamigen Liga werden beim Import entfernt.
 - Changelog: 1.15.2 - Import: Dateien ohne "ShowH2H" (alter LMO bzw. neuer LMOnext-Export) werden nach der Belegung des alten LMO gelesen ("stats" -> Teamvergleich/ShowH2H, "mittore" -> Spielerstatistik/stats). Option playoffmode wird übernommen.
 

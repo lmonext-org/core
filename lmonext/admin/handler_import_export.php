@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: handler_import_export.php
- * Fileversion: 1.16.0
+ * Fileversion: 1.17.0
  *
  * PHP version 8.2
  *
@@ -517,6 +517,19 @@ function parseL98(string $content): array {
             for ($p = 1; $p <= $matches; $p++) {
                 $sp = (string)$p;
                 $ta = (int)($sec["TA{$sp}"] ?? 0); $tb = (int)($sec["TB{$sp}"] ?? 0);
+                // Beide Seiten 0 = noch nicht angesetzte Begegnung (z. B. Rückrunde ohne
+                // Paarungen): als offene Begegnung übernehmen, damit sie im Spieltag
+                // später befüllt werden kann. Ist nur eine Seite 0, wird sie wie bisher
+                // übersprungen.
+                if (!$ta && !$tb) {
+                    $partien[] = [
+                        'heim' => 0, 'gast' => 0, 'zeit' => null,
+                        'h_tore' => null, 'g_tore' => null,
+                        'notiz' => null, 'sets' => null, 'status' => 0, 'bericht' => null,
+                        'spiel_nr' => (string)$p, 'gt_entscheidung' => 0, 'offen' => true,
+                    ];
+                    continue;
+                }
                 if (!$ta || !$tb) { continue; }
                 $at  = isset($sec["AT{$sp}"]) && $sec["AT{$sp}"] !== '' ? tsToDatetime($sec["AT{$sp}"]) : null;
                 $ga  = isset($sec["GA{$sp}"]) && $sec["GA{$sp}"] !== '' ? (int)$sec["GA{$sp}"] : null;
@@ -871,6 +884,18 @@ function importL98IntoDB(array $data, array $teamNameOverrides = [], ?string $sp
             } else {
                 // ── Liga: klassische Partien importieren ──────────────────────
                 foreach (($st['partien'] ?? []) as $p) {
+                    // Offene Begegnung (siehe Parser): Platzhalterteam "___", Zuordnung
+                    // über die Spielnummer, damit ein erneuter Import nichts doppelt anlegt.
+                    if (!empty($p['offen'])) {
+                        $exO = $db->prepare('SELECT id FROM '.tbl('liga_partien').' WHERE spieltag_id=? AND spiel_nr=? LIMIT 1');
+                        $exO->execute([$stid, $p['spiel_nr']]);
+                        if (!$exO->fetchColumn()) {
+                            $dummyOpen = getOrCreateDummyTeam();
+                            $db->prepare('INSERT INTO '.tbl('liga_partien').' (spieltag_id,heim_id,gast_id,heim_label,gast_label,spiel_nr) VALUES (?,?,?,?,?,?)')
+                               ->execute([$stid, $dummyOpen, $dummyOpen, '___', '___', $p['spiel_nr']]);
+                        }
+                        continue;
+                    }
                     $hId = $teamMap[$p['heim']] ?? null; $gId = $teamMap[$p['gast']] ?? null;
                     if ($hId && $gId) {
                         // Existiert die Liga schon (gleicher Name), dieselbe Paarung
