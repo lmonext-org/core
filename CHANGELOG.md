@@ -726,6 +726,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## admin/view_spieltag.php
 
+- Changelog: 1.14.1 - Offene Begegnungen (Leerteam "___", z. B. bei Liga ohne Spielplan) werden in den Heim-/Gast-Dropdowns als "___" angezeigt statt fälschlich das erste Team vorzuwählen.
 - Changelog: 1.14.0 - KO-Ergebniseingabe: Heimrecht-Reihenfolge der Best-of-Spiele folgt jetzt der Einstellung playoffmode (Anzeige wie Speicherung, vorher fest abwechselnd). Bei entschiedener Serie werden die nicht gespielten Restspiele abgeblendet.
 - Changelog: 1.13.1 - Anstoßzeit: Die Uhrzeit ist jetzt ein Textfeld im 24-Stunden-Format (HH:MM) statt eines nativen type="time"-Feldes, das bei 12-Stunden-Systemeinstellung nur AM/PM anbot (Meldung im Forum: 20:45 war nicht eingebbar). Eingaben wie 2045, 20.45 oder 8 werden normalisiert, der Doppelpunkt wird beim Tippen ergänzt, ungültige Zeiten werden vor dem Speichern gemeldet. BUGFIX: Bei leerer Uhrzeit entstand "YYYY-MM-DDT" (der Fallback "00:00" griff bei leerem String nie); nur Datum wird jetzt als 00:00 gespeichert. Eine Uhrzeit ohne Datum wird gemeldet statt still verworfen. Neu hinzugefügte KO-Zeilen setzen die Feld-ID im Handler jetzt korrekt (bisher wurde pIdx/s erst beim Ereignis aufgelöst).
 - Changelog: 1.13.0 - Reguläre Liga: neues Eingabefeld "Notiz zum Spiel" je Partie (bisher nur bei KO-Turnieren und per Import vorhanden). Die Notiz erscheint im Frontend als 📝-Symbol mit Tooltip.

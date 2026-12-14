@@ -2,7 +2,7 @@
 /**
  * Project: LMOnext
  * Filename: view_spieltag.php
- * Fileversion: 1.14.0
+ * Fileversion: 1.14.1
  *
  * PHP version 8.2
  *
@@ -694,6 +694,14 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
                 <select name="heim_<?= (int)$p['id'] ?>"
                         style="width:100%;min-width:150px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-size:.85rem">
 <?php
+                // Noch offene Begegnung (Leerteam "___", z. B. Liga ohne Spielplan):
+                // das Leerteam gehört nicht zur Liga und steht daher nicht in
+                // $allTeams - ohne diese Option würde das Dropdown fälschlich
+                // das erste Team vorauswählen.
+                if (!in_array((int)$p['heim_id'], array_map('intval', array_column($allTeams, 'id')), true)) { ?>
+                  <option value="<?php echo (int)$p['heim_id']; ?>" selected>___</option>
+<?php
+                }
                 foreach ($allTeams as $team) { ?>
                   <option value="<?= (int)$team['id'] ?>"<?= (int)$team['id'] === (int)$p['heim_id'] ? ' selected' : '' ?>><?= h($team['name']) ?></option>
 <?php
@@ -717,6 +725,14 @@ function dtInput(string $hiddenName, string $atVal, string $extraStyle = ''): st
                 <select name="gast_<?= (int)$p['id'] ?>"
                         style="width:100%;min-width:150px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-size:.85rem">
 <?php
+                // Noch offene Begegnung (Leerteam "___", z. B. Liga ohne Spielplan):
+                // das Leerteam gehört nicht zur Liga und steht daher nicht in
+                // $allTeams - ohne diese Option würde das Dropdown fälschlich
+                // das erste Team vorauswählen.
+                if (!in_array((int)$p['gast_id'], array_map('intval', array_column($allTeams, 'id')), true)) { ?>
+                  <option value="<?php echo (int)$p['gast_id']; ?>" selected>___</option>
+<?php
+                }
                 foreach ($allTeams as $team) { ?>
                   <option value="<?= (int)$team['id'] ?>"<?= (int)$team['id'] === (int)$p['gast_id'] ? ' selected' : '' ?>><?= h($team['name']) ?></option>
 <?php
