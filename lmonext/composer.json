@@ -1,8 +1,8 @@
 {
-    "name": "lmonext-org/core",
+    "name": "lmonext/core",
     "type": "project",
     "description": "Liga Manager Online next (or LMOnext for short) is free PHP software for managing sports leagues and their standings online using a database.",
-    "homepage": "https://github.com/lmonext-org/core",
+    "homepage": "https://github.com/lmonext/core",
     "version": "1.11.8",
     "time": "2026-10-01",
     "keywords": [

@@ -21,6 +21,7 @@
 
 ## README.md
 
+- Changelog: 1.1.3 - GitHub-Links und Badges zeigen auf die umbenannte Organisation (lmonext statt lmonext-org).
 - Changelog: 1.1.2 - Torsten Hofmann im Mitwirkende-Abschnitt (Deutsch und Englisch) auf seinen GitHub-Account verlinkt (@webfalter).
 - Changelog: 1.1.1 - Absatz entfernt.
 - Changelog: 1.1.0 - GitHub-Badges (Release, Commits seit letztem Release, Downloads, Discussions, Issues, Changelog-Link, Donate) sowie ein Link zum Quellcode ergänzt, jetzt dass die Repository-Adresse bekannt ist: https://github.com/lmonext-org/core.
@@ -32,6 +33,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## addon/addon-manager/ (handler_addons.php, view_addons.php, lang/de.php, lang/en.php, addon.json)
 
+- Changelog: catalog.php 1.0.3 - Alle homepage-Einträge zeigen auf die umbenannte GitHub-Organisation (lmonext statt lmonext-org), damit der Update-Check Releases ohne Umweg über die alte Adresse findet.
 - Changelog: addon.json 1.8.2 / view_addons.php 2.5.5 / catalog.php 1.0.2 - Katalog-Tab "Entdecken": Bereits installierte Addons werden wieder als installiert erkannt. Bisher wurde nach dem Katalog-Schlüssel gesucht, der bei vier Einträgen vom Ordnernamen des installierten Addons abweicht (viewer/spieltag-viewer, ewige/ewige-tabelle, meister/liga-klassen-rekorde, mini-next/mini-tabelle). Die Einträge haben jetzt das Feld 'addon' mit dem tatsächlichen Namen; neue Hilfsfunktion getCatalogAddonName(). Dadurch stimmen auch die Anzahl am Reiter und die Anzeige "Aktiv/Inaktiv".
 - Changelog: view_addons.php 2.5.4 - Katalogbeschreibungen im Entdecken-Tab kommen aus den Sprachdateien (addons_catalog_desc_<slug>); catalog.php dient als Fallback. lang/de.php, lang/en.php: neue Schlüssel addons_catalog_desc_*.
 - Changelog: handler_addons.php 1.5.1 - Upload-Fehlertexte und Debug-Meldungen kommen aus den Sprachdateien.
@@ -812,6 +814,8 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## composer.json
 
+- Changelog: 1.11.8 - Paketname (lmonext/core) und homepage zeigen auf die umbenannte GitHub-Organisation (lmonext statt lmonext-org). Versionsnummer unverändert.
+
 - Changelog: 1.11.1 - Core-Versionssprung für die Stilkorrektur PHP-Kurzsyntax → geschweifte Klammern (siehe addon/addon-manager/view_addons.php 2.5.0 und admin/view_liga_settings.php 1.18.0). Reine Code-Stilfrage, keine Verhaltensänderung.
 
 - Changelog: 1.11.0 - Core-Versionssprung für den neuen "Entdecken"-Tab im Addon-Manager (siehe addon/addon-manager/ - addon.json 1.8.0/view_addons.php 2.4.0/catalog.php 1.0.0): offizieller Addon-Katalog mit Direktinstallation per Klick.
@@ -1347,6 +1351,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/frontend/de.php
 
+- Changelog: 1.64.1 - Schlüssel liga_info_link_github verweist auf die umbenannte GitHub-Organisation (github.com/lmonext/core).
 - Changelog: 1.64.0 - Neue Schlüssel sport_ih_col_* (Spaltenköpfe der vollständigen Eishockey-Tabelle).
 - Changelog: 1.63.6 - Neue Schlüssel sport_name_*, sport_score_*, sport_col_*, sport_form_* (Sport-Profile).
 - Changelog: 1.63.5 - Neue Schlüssel err_unexpected_*, err_try_later, err_csrf_forbidden und liga_standings_mode_* (Fehlerseite, 403-Meldung, Tabellendarstellung).
@@ -1441,6 +1446,7 @@ Mit der Integration des Addon-Manager-Frameworks (Beitrag Torsten Hofmann, siehe
 
 ## lang/frontend/en.php
 
+- Changelog: 1.64.1 - Key liga_info_link_github points to the renamed GitHub organisation (github.com/lmonext/core).
 - Changelog: 1.64.0 - New keys sport_ih_col_* (column headers of the full ice hockey table).
 - Changelog: 1.63.5 - Neue Schlüssel sport_name_*, sport_score_*, sport_col_*, sport_form_* (Sport-Profile).
 - Changelog: 1.63.4 - New keys err_unexpected_*, err_try_later, err_csrf_forbidden and liga_standings_mode_* (error page, 403 message, table display).

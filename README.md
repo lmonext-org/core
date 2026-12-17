@@ -15,11 +15,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lmonext-org/core/releases"><img src="https://img.shields.io/github/release/lmonext-org/core?include_prereleases=&sort=semver&color=blue" alt="GitHub release"></a>
-  <a href="https://github.com/lmonext-org/core/commits/main/"><img src="https://img.shields.io/github/commits-since/lmonext-org/core/latest" alt="Commits since latest release"></a>
-  <a href="https://github.com/lmonext-org/core/releases/latest"><img src="https://img.shields.io/github/downloads/lmonext-org/core/total.svg?style=flat-square" alt="Downloads"></a>
-  <a href="https://github.com/lmonext-org/core/discussions"><img src="https://img.shields.io/github/discussions/lmonext-org/core" alt="Discussions"></a>
-  <a href="https://github.com/lmonext-org/core/issues"><img src="https://img.shields.io/github/issues/lmonext-org/core" alt="Issues"></a>
+  <a href="https://github.com/lmonext/core/releases"><img src="https://img.shields.io/github/release/lmonext/core?include_prereleases=&sort=semver&color=blue" alt="GitHub release"></a>
+  <a href="https://github.com/lmonext/core/commits/main/"><img src="https://img.shields.io/github/commits-since/lmonext/core/latest" alt="Commits since latest release"></a>
+  <a href="https://github.com/lmonext/core/releases/latest"><img src="https://img.shields.io/github/downloads/lmonext/core/total.svg?style=flat-square" alt="Downloads"></a>
+  <a href="https://github.com/lmonext/core/discussions"><img src="https://img.shields.io/github/discussions/lmonext/core" alt="Discussions"></a>
+  <a href="https://github.com/lmonext/core/issues"><img src="https://img.shields.io/github/issues/lmonext/core" alt="Issues"></a>
   <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/CHANGELOG-blue" alt="Changelog"></a>
   <a href="https://www.liga-manager-online.org/forum/app.php/donation"><img src="https://img.shields.io/badge/-Buy%20me%20a%20coffee-brown.svg" alt="Donate"></a>
 </p>
@@ -103,7 +103,7 @@ Offizielle Addons (Auswahl):
 ## Mitmachen & Support
 
 - **Support/Diskussion:** [Forum](https://www.liga-manager-online.org/forum/viewforum.php?f=16)
-- **Quellcode/Issues/Releases:** [github.com/lmonext-org/core](https://github.com/lmonext-org/core)
+- **Quellcode/Issues/Releases:** [github.com/lmonext/core](https://github.com/lmonext/core)
 - **Projektseite:** [liga-manager-online.org/lmonext](https://www.liga-manager-online.org/lmonext/)
 - Änderungen an jeder einzelnen Datei sind lückenlos im projektweiten `CHANGELOG.md` dokumentiert.
 
@@ -191,7 +191,7 @@ Official add-ons (selection):
 ## Contributing & support
 
 - **Support/discussion:** [Forum](https://www.liga-manager-online.org/forum/viewforum.php?f=16)
-- **Source code/issues/releases:** [github.com/lmonext-org/core](https://github.com/lmonext-org/core)
+- **Source code/issues/releases:** [github.com/lmonext/core](https://github.com/lmonext/core)
 - **Project page:** [liga-manager-online.org/lmonext](https://www.liga-manager-online.org/lmonext/)
 - Changes to every single file are documented in full in the project-wide `CHANGELOG.md`.
 
